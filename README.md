@@ -41,6 +41,33 @@ npm test           # Vitest (63 tests)
 npm run build      # production build
 ```
 
+## Required documents
+
+Paths from the project root, matching the assignment and `SPEC.md`:
+
+- `app/page.tsx`
+- `app/results/page.tsx`
+- `app/api/parse/route.ts`
+- `lib/cost-engine.ts`
+- `lib/cost-engine.test.ts`
+- `lib/models.ts`
+- `lib/schema.ts`
+- `lib/storage.ts`
+- `docs/PROMPTS.md`
+- `docs/MODEL_TIERS.md`
+- `docs/PRICING_SOURCES.md`
+- `README.md`
+- `ARCHITECTURE.md`
+- `BUILD_LOG.md`
+- `RETRO.md`
+- `TESTS.md`
+- `.github/workflows/ci.yml`
+- `GTM.md`
+- `UNIT_ECONOMICS.md`
+- `CUSTOMER_CONVERSATIONS.md`
+- `LANDING_COPY.md`
+- `METRICS.md`
+
 ## Environment variables
 
 Copy `.env.example` to `.env.local` and fill in what you need. The app works
