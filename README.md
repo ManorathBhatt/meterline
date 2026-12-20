@@ -39,7 +39,8 @@ npm run build      # production build
 
 ## Required documents
 
-Paths from the project root, matching the assignment and `SPEC.md`:
+Paths from the project root, matching the assignment and `SPEC.md`.
+The 14 submission documents are at the repo root:
 
 - `app/page.tsx`
 - `app/results/page.tsx`
@@ -49,20 +50,21 @@ Paths from the project root, matching the assignment and `SPEC.md`:
 - `lib/models.ts`
 - `lib/schema.ts`
 - `lib/storage.ts`
-- `docs/PROMPTS.md`
-- `docs/MODEL_TIERS.md`
-- `docs/PRICING_SOURCES.md`
 - `README.md`
 - `ARCHITECTURE.md`
+- `DEVLOG.md`
 - `BUILD_LOG.md`
 - `RETRO.md`
 - `TESTS.md`
-- `.github/workflows/ci.yml`
+- `PRICING_SOURCES.md`
+- `MODEL_TIERS.md`
+- `PROMPTS.md`
 - `GTM.md`
 - `UNIT_ECONOMICS.md`
 - `CUSTOMER_CONVERSATIONS.md`
 - `LANDING_COPY.md`
 - `METRICS.md`
+- `.github/workflows/ci.yml`
 
 ## Environment variables
 
@@ -126,12 +128,13 @@ fully with AI intake disabled.
 ## Docs
 
 - [ARCHITECTURE.md](ARCHITECTURE.md) — system diagram, data flow, cost bounds
+- [DEVLOG.md](DEVLOG.md) — development log from git history
 - [BUILD_LOG.md](BUILD_LOG.md) — daily log
 - [RETRO.md](RETRO.md) — reflection
 - [TESTS.md](TESTS.md) — test inventory
-- [docs/PRICING_SOURCES.md](docs/PRICING_SOURCES.md) — every price and source
-- [docs/MODEL_TIERS.md](docs/MODEL_TIERS.md) — quality tiers per task
-- [docs/PROMPTS.md](docs/PROMPTS.md) — intake prompt and failure handling
+- [PRICING_SOURCES.md](PRICING_SOURCES.md) — every price and source
+- [MODEL_TIERS.md](MODEL_TIERS.md) — quality tiers per task
+- [PROMPTS.md](PROMPTS.md) — intake prompt and failure handling
 - [GTM.md](GTM.md), [UNIT_ECONOMICS.md](UNIT_ECONOMICS.md),
   [CUSTOMER_CONVERSATIONS.md](CUSTOMER_CONVERSATIONS.md),
   [LANDING_COPY.md](LANDING_COPY.md), [METRICS.md](METRICS.md)
@@ -140,5 +143,5 @@ fully with AI intake disabled.
 
 - [x] Live URL is permanent *.vercel.app: https://meterline-sable.vercel.app/
 - [ ] CI green on latest commit
-- [ ] Required docs present at paths listed above
-- [ ] Tests pass locally
+- [x] Required docs present at paths listed above
+- [x] Tests pass locally
