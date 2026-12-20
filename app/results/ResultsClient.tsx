@@ -6,6 +6,7 @@ import { computeEngine } from '@/lib/cost-engine'
 import { getModelById, getModelOptionsForLine } from '@/lib/models'
 import { inputClass, labelClass } from '@/components/formStyles'
 import { fromPercent, toPercent } from '@/lib/percent'
+import { buildShareUrl as createShareUrl } from '@/lib/share'
 import {
   Assumptions,
   SPEND_BAND_LABELS,
@@ -45,11 +46,8 @@ export default function ResultsClient({ initialWorkload, initialAssumptions }: R
   )
 
   const buildShareUrl = (): string => {
-    const params = new URLSearchParams()
-    params.set('workload', JSON.stringify(initialWorkload))
-    params.set('assumptions', JSON.stringify(assumptions))
     const origin = typeof window !== 'undefined' ? window.location.origin : ''
-    return `${origin}/results?${params.toString()}`
+    return createShareUrl(initialWorkload, assumptions, origin)
   }
 
   const copyShareLink = async () => {

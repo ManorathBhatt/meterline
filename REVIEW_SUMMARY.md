@@ -32,11 +32,11 @@ a basic results page, and draft docs. It now has:
 - CI workflow, `.env.example`, Supabase SQL schema, screenshots, and all
   required assignment docs.
 
-Last checks run on 2026-12-18:
+Last checks run on 2026-12-20:
 
 - `npm run lint` — pass
 - `npm run typecheck` — pass
-- `npm test` — 62 tests passed across 6 files
+- `npm test` — 63 tests passed across 6 files
 - `npm run build` — pass
 
 ---
@@ -241,10 +241,11 @@ Suggested commit plan for the local repo (if not already committed):
   no-batch case, Groq batch/caching non-stacking, Mistral Small 4 no-cache
   case, committed capacity, invariant, multiple lines, same model twice, zero
   tokens/requests, no negative optimized cost.
-- `lib/schema.test.ts` — 15 tests. Workload validation, assumptions, AI output
+- `lib/schema.test.ts` — 16 tests. Workload validation, assumptions, AI output
   validation (bare array, bad task type, percentage as 50, empty lines,
   missing field), intake length, lead schema (valid, invalid email, filled
-  honeypot accepted for the route to drop).
+  honeypot accepted for the route to drop), share URL PII allowlist and
+  email-like substring check.
 - `lib/intake.test.ts` — 7 tests. Valid JSON, markdown fences, invalid JSON,
   schema mismatch, unknown model replacement, known model kept, unique IDs.
 - `lib/storage.test.ts` — 5 tests. Round-trip, clear, corrupt JSON, schema
@@ -264,7 +265,7 @@ Suggested commit plan for the local repo (if not already committed):
 - `BUILD_LOG.md` — Dec 16–18 entries with real work; Dec 19–21 are
   placeholders to update.
 - `RETRO.md` — five answers and self-ratings.
-- `TESTS.md` — test inventory, 62 tests across 6 files.
+- `TESTS.md` — test inventory, 63 tests across 6 files.
 - `docs/PRICING_SOURCES.md` — every price with source URL and checked date
   2026-12-18.
 - `docs/MODEL_TIERS.md` — tier tables per task type with sources and judgment

@@ -78,6 +78,12 @@ No filename conflicts found.
     and the results page shows the split shares.
   - Routing costs each bucket on its own model. Caching and batch pricing also
     apply to each bucket, so the sum-of-levers invariant still holds.
+- **Section 5 PII check (Dec 20).** Share URLs use `lib/share.ts`, which copies
+  only allowed workload fields (task type, model, token counts, quality,
+  percentages) and assumptions. It does not copy lead-form fields (email,
+  company, role, spend band, honeypot) or line IDs. A test in
+  `lib/schema.test.ts` adds fake lead data to the objects and checks that the
+  encoded workload string has no email-like substring.
 - **AI intake model:** `gpt-6-luna` (cheap/fast). Default
   `AI_INTAKE_ENABLED=false`.
 - **Lead storage:** Supabase REST (service role key, server-side only).

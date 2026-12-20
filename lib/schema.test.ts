@@ -9,6 +9,8 @@ import {
   MAX_INTAKE_CHARS,
   AIParseRequestSchema,
 } from './schema'
+import type { Assumptions, WorkloadLine } from './schema'
+import { buildShareParams, buildShareUrl, parseReportParams } from './share'
 
 const validLine = {
   id: 'test-1',
@@ -126,5 +128,50 @@ describe('lead schema', () => {
       website: 'http://spam.example',
     })
     expect(r.success).toBe(true)
+  })
+})
+
+describe('share URL PII', () => {
+  const EMAIL_LIKE = /[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}/
+
+  it('encoded workload string has no email-like substring or lead form fields', () => {
+    const leadFields = {
+      email: 'founder@example.com',
+      company: 'Acme',
+      role: 'CTO',
+      spendBand: '500_2000',
+      website: 'http://spam.example',
+    }
+    // Extra fields simulate lead-form data mixed into the objects by mistake.
+    const workload = [{ ...validLine, ...leadFields }] as unknown as WorkloadLine[]
+    const assumptions = {
+      ...DEFAULT_ASSUMPTIONS,
+      ...leadFields,
+    } as unknown as Assumptions
+
+    const params = buildShareParams(workload, assumptions)
+    const encodedWorkload = params.get('workload') ?? ''
+    const encodedAssumptions = params.get('assumptions') ?? ''
+    const fullUrl = buildShareUrl(workload, assumptions, 'https://meterline.example')
+
+    expect(encodedWorkload).not.toMatch(EMAIL_LIKE)
+    expect(encodedAssumptions).not.toMatch(EMAIL_LIKE)
+    expect(decodeURIComponent(fullUrl)).not.toMatch(EMAIL_LIKE)
+    expect(fullUrl).not.toContain('founder')
+    expect(fullUrl).not.toContain('Acme')
+    expect(fullUrl).not.toContain('CTO')
+    expect(fullUrl).not.toContain('500_2000')
+    expect(encodedWorkload).not.toContain('test-1')
+
+    for (const field of ['email', 'company', 'role', 'spendBand', 'website']) {
+      expect(encodedWorkload).not.toContain(`"${field}"`)
+      expect(encodedAssumptions).not.toContain(`"${field}"`)
+    }
+
+    const parsed = parseReportParams(Object.fromEntries(params))
+    const { id: _id, ...expectedLine } = validLine
+    void _id
+    expect(parsed.workload).toEqual([expectedLine])
+    expect(parsed.assumptions).toEqual(DEFAULT_ASSUMPTIONS)
   })
 })

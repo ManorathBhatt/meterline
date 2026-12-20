@@ -31,7 +31,7 @@ Open http://localhost:3000.
 ```bash
 npm run lint       # ESLint
 npm run typecheck  # tsc --noEmit
-npm test           # Vitest (62 tests)
+npm test           # Vitest (63 tests)
 npm run build      # production build
 ```
 
@@ -87,8 +87,9 @@ fully with AI intake disabled.
    left after caching, not the full bucket cost. This prevents double-counting
    cached tokens.
 4. **Share URL encodes workload and assumptions, not PII.** The report URL is
-   reproducible without a database. Email and company are stored separately
-   and never appear in the URL.
+   reproducible without a database. `lib/share.ts` builds it from an explicit
+   field allowlist. Line IDs and lead-form fields are left out. Email, company,
+   role, and spend band are stored separately and never appear in the URL.
 5. **In-memory rate limits and spend cap.** Simple and dependency-free for a
    single instance. The trade-off is that serverless instances do not share
    counters, so production should back this with Redis and a provider budget.

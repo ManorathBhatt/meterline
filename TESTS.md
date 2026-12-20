@@ -12,7 +12,7 @@ Run one file:
 npx vitest run lib/cost-engine.test.ts
 ```
 
-62 tests across 6 files. All tests run in CI on every push to `main`.
+63 tests across 6 files. All tests run in CI on every push to `main`.
 
 ## `lib/cost-engine.test.ts` — 23 tests
 
@@ -48,7 +48,7 @@ Covers the pure cost engine:
 - Zero tokens and zero requests do not produce NaN or negative savings.
 - Optimized cost is never negative.
 
-## `lib/schema.test.ts` — 15 tests
+## `lib/schema.test.ts` — 16 tests
 
 Covers Zod validation:
 
@@ -63,6 +63,8 @@ Covers Zod validation:
 - Rejects intake text longer than 2,000 characters.
 - Lead schema accepts a valid lead, rejects an invalid email, and accepts a
   filled honeypot field so the route can drop it.
+- Share URL encodes only allowed workload fields and assumptions. The encoded
+  workload string has no email-like substring and no lead-form fields.
 
 ## `lib/intake.test.ts` — 7 tests
 

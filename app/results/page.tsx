@@ -1,44 +1,9 @@
 import type { Metadata } from 'next'
-import { AssumptionsSchema, DEFAULT_ASSUMPTIONS, WorkloadSchema } from '@/lib/schema'
-import type { Assumptions, WorkloadLine } from '@/lib/schema'
 import { computeEngine } from '@/lib/cost-engine'
+import { parseReportParams } from '@/lib/share'
 import ResultsClient from './ResultsClient'
 
 type SearchParams = Promise<Record<string, string | string[] | undefined>>
-
-interface ParsedReport {
-  workload: WorkloadLine[]
-  assumptions: Assumptions
-}
-
-function parseReportParams(params: Record<string, string | string[] | undefined>): ParsedReport {
-  const rawWorkload = typeof params.workload === 'string' ? params.workload : undefined
-  const rawAssumptions = typeof params.assumptions === 'string' ? params.assumptions : undefined
-
-  let workload: WorkloadLine[] = []
-  if (rawWorkload) {
-    try {
-      const parsed: unknown = JSON.parse(rawWorkload)
-      const result = WorkloadSchema.safeParse(parsed)
-      if (result.success) workload = result.data
-    } catch {
-      workload = []
-    }
-  }
-
-  let assumptions: Assumptions = { ...DEFAULT_ASSUMPTIONS }
-  if (rawAssumptions) {
-    try {
-      const parsed: unknown = JSON.parse(rawAssumptions)
-      const result = AssumptionsSchema.safeParse(parsed)
-      if (result.success) assumptions = result.data
-    } catch {
-      assumptions = { ...DEFAULT_ASSUMPTIONS }
-    }
-  }
-
-  return { workload, assumptions }
-}
 
 export async function generateMetadata({
   searchParams,
