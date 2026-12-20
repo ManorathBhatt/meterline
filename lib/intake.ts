@@ -1,4 +1,5 @@
-import { AIParseLine, AIParseResponseSchema, WorkloadLine } from './schema'
+import { AIParseResponseSchema } from './schema'
+import type { AIParseLine, WorkloadLine } from './schema'
 import { MODELS } from './models'
 
 export const DEFAULT_INTAKE_MODEL_ID = 'gpt-6.2-sol'

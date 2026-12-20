@@ -1,12 +1,10 @@
 'use client'
 
 import { MODELS } from '@/lib/models'
-import { TaskTypeSchema, QualityTierSchema, WorkloadLine } from '@/lib/schema'
+import { QUALITY_TIERS, TASK_TYPES } from '@/lib/constants'
+import type { WorkloadLine } from '@/lib/schema'
 import { fromPercent, toPercent } from '@/lib/percent'
 import { inputClass, labelClass } from '@/components/formStyles'
-
-const TASK_TYPES = TaskTypeSchema.options
-const QUALITY_TIERS = QualityTierSchema.options
 
 const QUALITY_LABELS: Record<WorkloadLine['requiredQuality'], string> = {
   frontier: 'Must stay frontier',

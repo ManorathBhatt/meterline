@@ -10,7 +10,8 @@ import {
   AIParseRequestSchema,
 } from './schema'
 import type { Assumptions, WorkloadLine } from './schema'
-import { buildShareUrl, parseReportParams } from './share'
+import { buildShareUrl } from './share'
+import { parseReportParams } from './report-params'
 
 const validLine = {
   id: 'test-1',

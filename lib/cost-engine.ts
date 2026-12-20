@@ -1,6 +1,6 @@
 // PURE cost engine — no fetch, no LLM, no I/O.
 // Deterministic: same input => same output.
-import { WorkloadLine, Assumptions, Model } from './schema'
+import type { WorkloadLine, Assumptions, Model } from './schema'
 import { getModelById, getCheapestQualifyingModel, lineCostOnModel } from './models'
 
 export interface Bucket {

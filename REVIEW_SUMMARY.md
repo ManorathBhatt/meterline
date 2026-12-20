@@ -327,9 +327,9 @@ Other corrections:
    planned.
 6. **Git commits and push** are done through section 7. CI runs on every
    push to `main`.
-7. **Lighthouse mobile** scores are recorded in `NOTES.md`: Performance 81,
-   Accessibility 98, Best Practices 100, SEO 100. Performance is below the
-   85 target.
+7. **Lighthouse mobile** scores are recorded in `NOTES.md`: Performance 99,
+   Accessibility 98, Best Practices 100, SEO 100, after moving Zod off the
+   first client load. Performance is above the 85 target.
 
 ---
 

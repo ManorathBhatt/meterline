@@ -1,6 +1,6 @@
 import type { Metadata } from 'next'
 import { computeEngine } from '@/lib/cost-engine'
-import { parseReportParams, type ShareSearchParams } from '@/lib/share'
+import { parseReportParams, type ShareSearchParams } from '@/lib/report-params'
 import ResultsClient from './ResultsClient'
 
 type SearchParams = Promise<ShareSearchParams>

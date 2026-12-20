@@ -1,4 +1,4 @@
-import { Model, QualityTier, TaskType, WorkloadLine } from './schema'
+import type { Model, QualityTier, TaskType, WorkloadLine } from './schema'
 
 // Every price here must also appear in docs/PRICING_SOURCES.md with a source URL.
 // Prices are USD per 1,000,000 tokens (MTok), standard tier, checked 2026-12-18.

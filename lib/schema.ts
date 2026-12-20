@@ -1,17 +1,19 @@
 import { z } from 'zod'
+import {
+  DEFAULT_ASSUMPTIONS,
+  MAX_INTAKE_CHARS,
+  QUALITY_TIERS,
+  SPEND_BAND_LABELS,
+  TASK_TYPES,
+} from './constants'
 
-export const TaskTypeSchema = z.enum([
-  'chat',
-  'classification',
-  'summarization',
-  'code',
-  'rag',
-  'agentic',
-])
+export { DEFAULT_ASSUMPTIONS, MAX_INTAKE_CHARS, SPEND_BAND_LABELS }
+
+export const TaskTypeSchema = z.enum(TASK_TYPES)
 
 export type TaskType = z.infer<typeof TaskTypeSchema>
 
-export const QualityTierSchema = z.enum(['frontier', 'mid', 'cheap'])
+export const QualityTierSchema = z.enum(QUALITY_TIERS)
 
 export type QualityTier = z.infer<typeof QualityTierSchema>
 
@@ -55,15 +57,6 @@ export const AssumptionsSchema = z.object({
 
 export type Assumptions = z.infer<typeof AssumptionsSchema>
 
-export const DEFAULT_ASSUMPTIONS: Assumptions = {
-  cacheHitRate: 0.8,
-  routablePctDefault: 0.3,
-  batchEligiblePctDefault: 0.0,
-  committedCapacityDiscount: 0.20,
-}
-
-export const MAX_INTAKE_CHARS = 2000
-
 export const AIParseRequestSchema = z.object({
   text: z.string().trim().min(1).max(MAX_INTAKE_CHARS),
 })
@@ -87,14 +80,6 @@ export const SpendBandSchema = z.enum([
 ])
 
 export type SpendBand = z.infer<typeof SpendBandSchema>
-
-export const SPEND_BAND_LABELS: Record<SpendBand, string> = {
-  under_100: 'Under $100 / month',
-  '100_500': '$100 – $500 / month',
-  '500_2000': '$500 – $2,000 / month',
-  '2000_10000': '$2,000 – $10,000 / month',
-  over_10000: 'Over $10,000 / month',
-}
 
 export const LeadSchema = z.object({
   email: z.string().trim().email().max(254),

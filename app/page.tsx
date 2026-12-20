@@ -5,20 +5,20 @@ import { useRouter } from 'next/navigation'
 import LineFields from '@/components/LineFields'
 import { inputClass, labelClass } from '@/components/formStyles'
 import { fromPercent, toPercent } from '@/lib/percent'
-import {
-  Assumptions,
-  DEFAULT_ASSUMPTIONS,
-  MAX_INTAKE_CHARS,
-  WorkloadLine,
-  WorkloadSchema,
-} from '@/lib/schema'
+import { DEFAULT_ASSUMPTIONS, MAX_INTAKE_CHARS } from '@/lib/constants'
+import type { AIParseLine, Assumptions, WorkloadLine } from '@/lib/schema'
 import { loadAssumptions, loadWorkload, saveAssumptions, saveWorkload } from '@/lib/storage'
 import { buildShareUrl } from '@/lib/share'
-import { intakeLinesToWorkload } from '@/lib/intake'
-import type { AIParseLine } from '@/lib/schema'
 
 function makeId(prefix: string): string {
   return `${prefix}-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`
+}
+
+function aiLinesToWorkload(lines: AIParseLine[]): WorkloadLine[] {
+  return lines.map((line, index) => ({
+    ...line,
+    id: `ai-${Date.now()}-${index}`,
+  }))
 }
 
 function makeLine(assumptions: Assumptions, id: string): WorkloadLine {
@@ -128,7 +128,7 @@ export default function WorkloadForm() {
         )
         return
       }
-      setReviewLines(intakeLinesToWorkload(data.lines, 'ai'))
+      setReviewLines(aiLinesToWorkload(data.lines))
       setAiMessage('AI extracted the workload below. Review and edit the fields before adding it.')
     } catch {
       setAiError('Could not reach the AI intake service. Use the manual form below.')
@@ -150,8 +150,9 @@ export default function WorkloadForm() {
     setAiMessage(null)
   }
 
-  const onSubmit = (e: React.FormEvent) => {
+  const onSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
+    const { WorkloadSchema } = await import('@/lib/schema')
     const parsed = WorkloadSchema.safeParse(lines)
     if (!parsed.success) {
       const issue = parsed.error.issues[0]

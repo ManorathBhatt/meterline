@@ -7,12 +7,8 @@ import { getModelById, getModelOptionsForLine } from '@/lib/models'
 import { inputClass, labelClass } from '@/components/formStyles'
 import { fromPercent, toPercent } from '@/lib/percent'
 import { buildShareUrl } from '@/lib/share'
-import {
-  Assumptions,
-  SPEND_BAND_LABELS,
-  SpendBand,
-  WorkloadLine,
-} from '@/lib/schema'
+import { SPEND_BAND_LABELS } from '@/lib/constants'
+import type { Assumptions, SpendBand, WorkloadLine } from '@/lib/schema'
 
 interface ResultsClientProps {
   initialWorkload: WorkloadLine[]

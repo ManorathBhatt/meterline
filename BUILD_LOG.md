@@ -101,18 +101,22 @@ routing between 0% and 50%), with tests. Deployed to Vercel with AI intake off
 and smoke-tested the live URL. Pushed the project-root history to GitHub and
 confirmed CI green. Fixed share URLs so they copy only workload and assumption
 fields, with a PII test. Wrote the honest customer-conversation status note
-and aligned it with `GTM.md`. Recorded a 2:58 demo video with narration and
-captions, added it to README, and ran Lighthouse 13.9.1 mobile on the live URL:
-Performance 81, Accessibility 98, Best Practices 100, SEO 100.
+and aligned it with `GTM.md`. Recorded a 2:58 demo video with narration and captions, added it to README, and ran Lighthouse 13.9.1 mobile on the live
+URL. First run: Performance 81, Accessibility 98, Best Practices 100, SEO 100.
+Split constants from Zod schemas, made storage validation Zod-free, lazy-loaded
+the submit schema, moved report parsing to a server-only module, and removed
+the unused Geist Mono font. Redeployed and reran Lighthouse: Performance 99,
+Accessibility 98, Best Practices 100, SEO 100.
 
-**Learned:** Lighthouse performance is 81, below the 85 target. Main-thread
-work (2.2 s) and unused JavaScript (78 KiB) are the main costs. I recorded the
-measured score as-is. The demo video needed a second recording because the
-first narration quoted stale report numbers.
+**Learned:** Lighthouse performance started at 81, below the 85 target. Zod and
+schema code in the first client bundle caused most of the unused JavaScript and
+scripting cost. Moving it off the first load cut total blocking time from
+810 ms to 150 ms and lifted Performance to 99. The demo video needed a second
+recording because the first narration quoted stale report numbers.
 
 **Stuck on:** A permanent Vercel deploy needs login or token. Supabase and
 Resend still need live credentials for one real lead test. No real customer
-conversations yet. Performance is below the 85 target.
+conversations yet.
 
 **Tomorrow:** Final checks on Dec 21: required filenames, green CI on the
 latest commit, and submit the Google Form before 11:59 PM IST.

@@ -108,23 +108,36 @@ No filename conflicts found.
   "open a saved report" link.
 - Added lead route tests and a daily cap test. Tests: 59 passing.
 
+## Performance fix (Dec 20)
+
+- Split client-readable constants (`DEFAULT_ASSUMPTIONS`, `MAX_INTAKE_CHARS`,
+  task types, quality tiers, spend-band labels) into `lib/constants.ts`, so
+  client components do not import Zod.
+- Rewrote `lib/storage.ts` validation without Zod, with the same rules and
+  tests. Moved `parseReportParams` to `lib/report-params.ts` and kept
+  `lib/share.ts` builder-only.
+- Loaded `WorkloadSchema` only when the form submits, using a dynamic import.
+- Removed the unused Geist Mono font preload.
+- Lighthouse mobile on the redeployed URL: Performance 81 -> 99, total blocking
+  time 810 ms -> 150 ms.
+
 ## Section 7 checks (Dec 20)
 
-- **Live URL:** `https://instant-nebula-koi7im2.tmp.now` — temporary Vercel
-  deployment with `AI_INTAKE_ENABLED=false`. Confirmed live on 2026-12-20. The
-  home page returns 200, and `/api/parse` returns 503 `AI_INTAKE_DISABLED`.
+- **Live URL:** `https://speedy-obsidian-l2tsvi1.tmp.now` — temporary Vercel
+  deployment with `AI_INTAKE_ENABLED=false`, deployed after the performance
+  fix on 2026-12-20. The home page returns 200, and `/api/parse` returns 503
+  `AI_INTAKE_DISABLED`.
 - **Demo video:** `public/demo/meterline-demo.mp4` — 2 minutes 58 seconds,
   1280x720 H.264 with narration and captions. Linked from `README.md`.
 - **Lighthouse mobile:** Run on 2026-12-20 against the live URL with
   Lighthouse 13.9.1, mobile form factor, and headless Chromium 161.
-  - Performance: **81**
+  - Performance: **99**
   - Accessibility: **98**
   - Best practices: **100**
   - SEO: **100**
-  - Metrics: FCP 0.9 s, LCP 0.9 s, TBT 810 ms, CLS 0, Speed Index 1.2 s.
-  - Performance 81 is below the 85 target. The main causes are 2.2 s of
-    main-thread work and 78 KiB of unused JavaScript. The score is recorded
-    as measured.
+  - Metrics: FCP 1.1 s, LCP 1.1 s, TBT 150 ms, CLS 0, Speed Index 1.2 s.
+  - First run (before the fix): Performance 81, TBT 810 ms, 78 KiB of unused
+    JavaScript. Performance is now above the 85 target.
 
 ## Open items before submission
 
