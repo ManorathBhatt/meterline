@@ -13,9 +13,25 @@ export async function generateMetadata({
   const params = await searchParams
   const { workload, assumptions } = parseReportParams(params)
   if (workload.length === 0) {
+    const title = 'Meterline — LLM Cost Optimizer'
+    const description = 'Estimate your LLM API bill and find cheaper models that meet your quality bar.'
+    const ogImage = '/screenshots/og.png'
     return {
-      title: 'Meterline — LLM Cost Optimizer',
-      description: 'Estimate your LLM API bill and find cheaper models that meet your quality bar.',
+      title,
+      description,
+      openGraph: {
+        title,
+        description,
+        url: '/results',
+        type: 'website',
+        images: [{ url: ogImage, width: 1200, height: 630, alt: title }],
+      },
+      twitter: {
+        card: 'summary_large_image',
+        title,
+        description,
+        images: [ogImage],
+      },
     }
   }
 
@@ -33,6 +49,7 @@ export async function generateMetadata({
     openGraph: {
       title,
       description,
+      url: '/results',
       type: 'website',
       images: [{ url: ogImage, width: 1200, height: 630, alt: `Save $${monthly}/month with Meterline` }],
     },
