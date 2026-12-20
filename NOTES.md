@@ -123,9 +123,9 @@ No filename conflicts found.
 
 ## Section 7 checks (Dec 20)
 
-- **Live URL:** `https://speedy-obsidian-l2tsvi1.tmp.now` — temporary Vercel
-  deployment with `AI_INTAKE_ENABLED=false`, deployed after the performance
-  fix on 2026-12-20. The home page returns 200, and `/api/parse` returns 503
+- **Live URL:** `https://meterline-sable.vercel.app/` — permanent Vercel
+  deployment with `AI_INTAKE_ENABLED=false`, deployed 2026-12-20. The home
+  page and `/results` return 200, and `/api/parse` returns 503
   `AI_INTAKE_DISABLED`.
 - **Demo video:** `public/demo/meterline-demo.mp4` — 2 minutes 58 seconds,
   1280x720 H.264 with narration and captions. Linked from `README.md`.
@@ -141,8 +141,6 @@ No filename conflicts found.
 
 ## Open items before submission
 
-- Claim the temporary Vercel deployment, or set `VERCEL_TOKEN` and run a
-  permanent deploy with env vars.
 - Run `supabase/schema.sql` and verify a real lead insert + email.
 - Conduct 3 real customer conversations and replace the honest status note
   in `CUSTOMER_CONVERSATIONS.md`.

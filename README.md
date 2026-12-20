@@ -7,11 +7,7 @@ caching, batch pricing, routing, and committed capacity. It is built as a
 lead-generation tool for Meterline, a fictional company that sells
 committed-use API capacity.
 
-**Live URL:** https://speedy-obsidian-l2tsvi1.tmp.now — temporary Vercel deployment with AI intake off.
-
-**THIS URL IS TEMPORARY. Claim it at https://vercel.com/claim-deployment?code=5e1fa93a-8a3f-4f7c-8dcd-931db7dff5a3 before submitting.**
-
-The claim link expires 60 minutes after the deploy (2026-12-20 09:59 UTC). If it has expired, run `npx vercel deploy --temporary` again to get a new live URL and claim URL.
+**Live URL:** https://meterline-sable.vercel.app/ — permanent Vercel deployment with AI intake off.
 
 Live URL verified on 2026-12-20.
 
@@ -142,7 +138,7 @@ fully with AI intake disabled.
 
 ## Submission checklist
 
-- [ ] Live URL is permanent *.vercel.app (not tmp.now)
+- [x] Live URL is permanent *.vercel.app: https://meterline-sable.vercel.app/
 - [ ] CI green on latest commit
 - [ ] Required docs present at paths listed above
 - [ ] Tests pass locally
