@@ -51,7 +51,7 @@ changed.
 - `07e5a85` Added `workflow_dispatch` to CI for manual re-runs.
 - `37b58ee` Added the MIT LICENSE (2026, Manorath Bhatt).
 - `0892ac7` Added the submission checklist to README.
-- `032862c` Replaced the temporary `.tmp.now` URL with the permanent Vercel
+- `032862c` Replaced the temporary deployment URL with the permanent Vercel
   URL `https://meterline-sable.vercel.app/`. Removed the claim link and expiry
   note.
 - Final root-file packaging: copied `PRICING_SOURCES.md`, `MODEL_TIERS.md`,
