@@ -1,15 +1,14 @@
 # Customer Conversations
 
-**Status as of 2026-12-20: no real customer conversations have been done yet.**
+**Status as of 2026-12-20: no real customer conversations yet.**
 
-This file contains no interview quotes. No quotes are invented. The three
-conversation slots are still open.
+This file has no interview quotes. No quotes are invented. No conversation
+slot is filled.
 
-I have not confirmed a person or a date for any conversation yet, so this file
-does not list names, companies, or meeting times. I will add them only after a
-real person agrees to talk.
+I have not confirmed a person or a date for any conversation. I will add
+names, companies, and dates only after a real person agrees to talk.
 
-## What is missing
+## What is still needed
 
 - Three 10–15 minute conversations with people who pay for LLM APIs.
 - Notes from each conversation, including direct quotes.
@@ -17,10 +16,10 @@ real person agrees to talk.
 
 ## Who I will ask
 
-The target profile from `GTM.md` is an engineering lead, AI lead, or CTO at a
-small SaaS company that pays for LLM APIs. I will aim for three people with
-different workloads, such as chat support, classification, and code. Names and
-dates will be added here only after each person agrees.
+I will ask people who match the target profile in `GTM.md`: a senior backend
+engineer, AI lead, or CTO at a Series A or Series B SaaS company with 15–80
+engineers that pays $3,000–$30,000 per month for LLM APIs. I will aim for
+three different workloads, such as chat support, classification, and code.
 
 ## Questions I will ask
 
@@ -34,6 +33,6 @@ dates will be added here only after each person agrees.
 
 ## Honest note on product changes
 
-No product decision is credited to customer conversations. The current product
-choices come from the assignment, provider pricing pages, and the
+No product decision is credited to customer conversations. The current
+product choices come from the assignment, provider pricing pages, and the
 deterministic cost model.

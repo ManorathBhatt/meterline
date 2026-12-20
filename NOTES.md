@@ -84,6 +84,10 @@ No filename conflicts found.
   company, role, spend band, honeypot) or line IDs. A test in
   `lib/schema.test.ts` adds fake lead data to the objects and checks that the
   encoded workload string has no email-like substring.
+- **Section 6 review (Dec 20).** `CUSTOMER_CONVERSATIONS.md` is an honest
+  status note with no quotes, names, or dates. The target profile now matches
+  `GTM.md` (Series A/B SaaS, 15–80 engineers, $3,000–$30,000 monthly spend).
+  `REVIEW_SUMMARY.md` no longer calls the file a template.
 - **AI intake model:** `gpt-6-luna` (cheap/fast). Default
   `AI_INTAKE_ENABLED=false`.
 - **Lead storage:** Supabase REST (service role key, server-side only).

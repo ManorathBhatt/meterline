@@ -258,8 +258,8 @@ Suggested commit plan for the local repo (if not already committed):
 ### 4.10 Docs and config
 
 - `README.md` — project summary, screenshots, quick start, env vars, deploy
-  steps, 5 decisions, docs links. Still has placeholders for the live URL and
-  demo video link.
+  steps, 5 decisions, docs links. Live URL points to a temporary Vercel
+  deployment. The demo video link is still a placeholder.
 - `ARCHITECTURE.md` — Mermaid diagram, data flow, stack choice, LLM cost and
   latency bounds, 10k reports/day plan.
 - `BUILD_LOG.md` — Dec 16–18 entries with real work; Dec 19–21 are
@@ -273,8 +273,8 @@ Suggested commit plan for the local repo (if not already committed):
 - `docs/PROMPTS.md` — full system prompt, output schema, model choice,
   failure table, cost controls, what did not work.
 - `GTM.md`, `UNIT_ECONOMICS.md`, `LANDING_COPY.md`, `METRICS.md` — completed.
-- `CUSTOMER_CONVERSATIONS.md` — template only. Must be filled with 3 real
-  conversations before submission.
+- `CUSTOMER_CONVERSATIONS.md` — honest status note with no quotes or invented
+  names. Replace it with 3 real conversations before submission.
 - `NOTES.md` — reconciliation, decisions, review fixes, open items.
 - `.github/workflows/ci.yml` — lint, typecheck, test on push/PR to main.
 - `.env.example` — all env vars.
@@ -316,15 +316,15 @@ Other corrections:
 
 ## 5. What is not done yet
 
-1. **Deploy to Vercel** and set environment variables. No deployed URL exists
-   yet, so README still has a placeholder.
+1. **Permanent Vercel deploy** needs a Vercel login or token. A temporary
+   deployment is live with AI intake off.
 2. **Demo video** has not been recorded, so README still has a placeholder.
 3. **Supabase and Resend** need real accounts, keys, and one live lead test.
-4. **`CUSTOMER_CONVERSATIONS.md`** needs 3 real conversations. Do not invent
-   them.
+4. **`CUSTOMER_CONVERSATIONS.md`** has an honest status note and needs 3 real
+   conversations. Do not invent them.
 5. **`BUILD_LOG.md`** Dec 19–21 entries need real hours and notes.
-6. **Git commits and push** are not done in this workspace. The local repo
-   needs commits across at least 5 distinct days and green CI.
+6. **Git commits and push** are done through section 6. CI is green on the
+   latest pushed commit.
 7. **Lighthouse mobile check** on the deployed URL is not done.
 
 ---
