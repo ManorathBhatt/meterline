@@ -19,23 +19,25 @@ failed on the old code, which confirmed the bug. I changed
 `batchSavingsForBucket` to take the remaining bucket cost after caching, and
 kept the regression test. I also found a second design bug while reading the
 same code: routing never saved anything because downgrade had already moved
-the whole line to the cheapest qualifying model. I split model selection into
-routing and downgrade attribution so both levers are real and still sum to the
-same total.
+the whole line to the cheapest qualifying model. I first split the saving by
+share, then made the levers exclusive. Each line now picks one lever:
+downgrade moves 100% of requests, while routing moves only the routable share
+and keeps the rest on the current model. Both still sum to the same total.
 
 ## 2. A decision you reversed during the week, and what changed your mind
 
-I reversed the routing target and the lever order. The first version followed
+I reversed how routing and downgrade share a line. The first version followed
 the spec literally: downgrade the whole line to the cheapest qualifying model,
 then route the routable share to the cheapest qualifying model. That made
-routing savings always zero, because the line was already on that model.
+routing savings always zero, because the line was already on that model. My
+second version split the saving by share, but that still treated routing as a
+label on downgrade. A reviewer pointed out that the chart would look inflated.
 
-The assignment says routing is "savings if a share of easy requests went to a
-small model and the rest stayed on the current one". That wording made me
-change the model: routing now gets credit for the routable share moving to
-the cheapest qualifying model, and downgrade gets credit for the remaining
-share moving to the same model. The final cost is the same, the invariant
-still holds, and the chart shows a real routing bar. I also changed the
+I made the levers exclusive instead. Each line picks one lever. Downgrade
+moves 100% of requests when `routablePct` is 0% or at least 50%. Routing
+moves only `routablePct` and keeps the rest on the current model when
+`routablePct` is above 0% and below 50%. Tests check that routing and
+downgrade give different numbers and never both fire. I also changed the
 catalog from older GPT-4o and Claude Sonnet 4 models to current December 2026
 models after checking official pricing pages. The assignment asks for models
 "as of your submission week", and the old catalog would have failed that

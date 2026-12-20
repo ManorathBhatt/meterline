@@ -36,7 +36,7 @@ Last checks run on 2026-12-18:
 
 - `npm run lint` — pass
 - `npm run typecheck` — pass
-- `npm test` — 61 tests passed across 6 files
+- `npm test` — 62 tests passed across 6 files
 - `npm run build` — pass
 
 ---
@@ -67,9 +67,11 @@ Suggested commit plan for the local repo (if not already committed):
    discount to the full bucket cost after caching. Batch now applies to the
    cost left after caching. Regression test added.
 2. **Routing never saved anything.** Downgrade already moved the whole line to
-   the cheapest qualifying model, so routing had nothing left to save. Routing
-   now gets credit for the routable share of the model-selection saving;
-   downgrade gets the rest. Both point at the same cheapest qualifying model.
+   the cheapest qualifying model, so routing had nothing left to save. Each
+   line now picks one model lever. Downgrade moves 100% of requests when
+   `routablePct` is 0% or at least 50%. Routing moves only `routablePct` and
+   keeps the rest on the current model when `routablePct` is between 0% and
+   50%. The levers never both fire.
 3. **Honeypot was dead code.** The lead schema rejected a filled `website`
    field before the route could drop it. The schema now accepts it, and the
    route returns a fake success without storing or sending.
@@ -100,11 +102,11 @@ Suggested commit plan for the local repo (if not already committed):
 ### 4.1 Cost engine (`lib/cost-engine.ts`)
 
 - Rewrote the engine to be simpler: one effective model per line.
-- Lever order: baseline -> model selection (routing and downgrade attribution)
-  -> prompt caching on the effective model -> batch pricing on the cost left
-  after caching -> committed capacity on the total left.
-- Removed unused bucket-share math, `targetModelId`, `afterModelSelection`
-  output field, and dead helpers.
+- Lever order: baseline -> one model lever per line (downgrade or routing)
+  -> prompt caching per model bucket -> batch pricing on the cost left after
+  caching -> committed capacity on the total left.
+- Removed unused `targetModelId`, `afterModelSelection` output field, and dead
+  helpers.
 - Keeps the invariant: `sum(lever savings) == baseline - optimized` within
   1e-6.
 - Handles unknown models, zero tokens, zero requests, and multiple lines.
@@ -234,11 +236,11 @@ Suggested commit plan for the local repo (if not already committed):
 
 ### 4.9 Tests
 
-- `lib/cost-engine.test.ts` — 22 tests. Baseline, each lever, zero cases,
-  batch-after-caching regression, DeepSeek no-batch case, Groq
-  batch/caching non-stacking, Mistral Small 4 no-cache case, committed
-  capacity, invariant, multiple lines, same model twice, zero tokens/requests,
-  no negative optimized cost.
+- `lib/cost-engine.test.ts` — 23 tests. Baseline, exclusive routing or
+  downgrade per line, zero cases, batch-after-caching regression, DeepSeek
+  no-batch case, Groq batch/caching non-stacking, Mistral Small 4 no-cache
+  case, committed capacity, invariant, multiple lines, same model twice, zero
+  tokens/requests, no negative optimized cost.
 - `lib/schema.test.ts` — 15 tests. Workload validation, assumptions, AI output
   validation (bare array, bad task type, percentage as 50, empty lines,
   missing field), intake length, lead schema (valid, invalid email, filled
@@ -262,7 +264,7 @@ Suggested commit plan for the local repo (if not already committed):
 - `BUILD_LOG.md` — Dec 16–18 entries with real work; Dec 19–21 are
   placeholders to update.
 - `RETRO.md` — five answers and self-ratings.
-- `TESTS.md` — test inventory, 61 tests across 6 files.
+- `TESTS.md` — test inventory, 62 tests across 6 files.
 - `docs/PRICING_SOURCES.md` — every price with source URL and checked date
   2026-12-18.
 - `docs/MODEL_TIERS.md` — tier tables per task type with sources and judgment
@@ -328,10 +330,11 @@ Other corrections:
 
 ## 6. Questions for DeepSeek to review
 
-1. Is the routing/downgrade attribution clear and defensible? Routing gets the
-   routable share of the model-selection saving; downgrade gets the rest. Both
-   target the same cheapest qualifying model. Does this avoid double-counting
-   and match the assignment wording?
+1. Is the exclusive routing/downgrade rule clear and defensible? Each line
+   picks one lever. Downgrade moves 100% of requests when `routablePct` is 0%
+   or at least 50%; routing moves only `routablePct` when `routablePct` is
+   between 0% and 50%. Does this avoid double-counting and match the
+   assignment wording?
 2. Is the batch-after-caching formula correct? Batch applies to
    `(effectiveCost - cachingSavings) * batchEligiblePct * batchDiscount`.
 3. Are the model tier placements in `docs/MODEL_TIERS.md` reasonable and

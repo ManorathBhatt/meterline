@@ -31,7 +31,7 @@ Open http://localhost:3000.
 ```bash
 npm run lint       # ESLint
 npm run typecheck  # tsc --noEmit
-npm test           # Vitest (61 tests)
+npm test           # Vitest (62 tests)
 npm run build      # production build
 ```
 
@@ -77,10 +77,12 @@ fully with AI intake disabled.
 1. **Deterministic engine, AI only for intake.** Cost math, model selection,
    and savings are pure TypeScript. The LLM only turns text into form fields.
    A failed or disabled AI call cannot change a report.
-2. **Routing and downgrade share the same target, but get separate credit.**
-   The cheapest qualifying model is the target for both. Routing gets credit
-   for the routable share, downgrade for the rest. This keeps routing a real
-   lever and avoids double-counting.
+2. **Routing and downgrade are separate levers.** Each line picks one model
+   lever. Downgrade moves 100% of requests to the cheapest qualifying model
+   when the routable share is 0% or at least 50%. Routing moves only the
+   routable share and keeps the rest on the current model when the routable
+   share is above 0% and below 50%. The two levers never fire on the same
+   line, so the chart does not double-count.
 3. **Batch applies after caching.** Batch discount is calculated on the cost
    left after caching, not the full bucket cost. This prevents double-counting
    cached tokens.

@@ -61,9 +61,23 @@ No filename conflicts found.
     uses those prices.
 - **Batch double-counting fixed.** Batch discount now applies to the bucket
   cost left after caching, not the full bucket cost. Regression test added.
-- **Routing and downgrade attribution.** Both target the cheapest qualifying
-  model. Routing gets credit for the routable share, downgrade for the rest.
-  This keeps routing a real lever and keeps the sum-of-levers invariant.
+- **Section 2 rule: routing and downgrade are separate levers.** Each line
+  picks one model lever, and both never fire on the same line.
+  - **Downgrade** moves 100% of the line's requests to the cheapest qualifying
+    model. It fires when `routablePct = 0` (routing cannot save anything) or
+    when `routablePct >= 50%`.
+  - **Routing** keeps `(1 - routablePct)` on the current model and moves only
+    `routablePct` to the cheapest qualifying model. It fires when
+    `0 < routablePct < 50%`.
+  - Why: downgrade changes the model for every request. That is the right
+    choice when no request can route, or when most requests can use the
+    cheaper model. Partial routing is the right choice when most requests must
+    stay on the current model. The 50% switch point is a simple, testable rule.
+    The engine picks a target only when it meets `requiredQuality` and costs
+    less than the current model. The per-line reason names the chosen lever,
+    and the results page shows the split shares.
+  - Routing costs each bucket on its own model. Caching and batch pricing also
+    apply to each bucket, so the sum-of-levers invariant still holds.
 - **AI intake model:** `gpt-6-luna` (cheap/fast). Default
   `AI_INTAKE_ENABLED=false`.
 - **Lead storage:** Supabase REST (service role key, server-side only).
@@ -71,9 +85,9 @@ No filename conflicts found.
 
 ## Review fixes (Dec 18)
 
-- Simplified the engine: one effective model per line. Routing and downgrade
-  split the model-selection saving, but the final recommendation is one model.
-  Removed the unused bucket-share math and dead exports.
+- Simplified the engine: one model plan per line. Each line uses either
+  downgrade or routing, never both. Removed the unused bucket-share math and
+  dead exports.
 - Fixed the honeypot schema. It rejected filled values before the route could
   drop them. The route now returns a fake success and stores nothing.
 - Made the high-savings CTA and low-savings message mutually exclusive.

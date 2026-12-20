@@ -21,10 +21,13 @@ export interface LeverResult {
   detail: string
 }
 
+export type ModelLever = 'none' | 'routing' | 'downgrade'
+
 export interface LineResult {
   line: WorkloadLine
   currentModelId: string
   recommendedModelIds: string[]
+  modelLever: ModelLever
   baselineCost: number
   optimizedCost: number
   savings: number
@@ -65,10 +68,91 @@ function batchSavings(line: WorkloadLine, model: Model, remainingCost: number): 
   return remainingCost * line.batchEligiblePct * model.batchDiscount
 }
 
+// At or above this routable share, the line downgrades all requests.
+// Below it (and above 0), the line routes only the routable share.
+const ROUTING_DOWNGRADE_THRESHOLD = 0.5
+
+interface PlannedBucket {
+  model: Model
+  share: number
+}
+
+interface ModelPlan {
+  buckets: PlannedBucket[]
+  modelLever: ModelLever
+  routingSavings: number
+  downgradeSavings: number
+  reason: string
+}
+
+function planModelLever(
+  line: WorkloadLine,
+  currentModel: Model,
+  target: Model | undefined,
+  baselineCost: number,
+  targetCost: number,
+): ModelPlan {
+  const switchToTarget = Boolean(
+    target && target.id !== currentModel.id && targetCost < baselineCost - 1e-12,
+  )
+
+  if (!switchToTarget || !target) {
+    let reason: string
+    if (target && target.id === currentModel.id) {
+      reason = `${currentModel.displayName} is already the cheapest model that meets your "${line.requiredQuality}" requirement for ${line.taskType}. Savings come from caching, batch, and committed capacity.`
+    } else if (target) {
+      reason = `${currentModel.displayName} is already cheaper than the other models that meet your "${line.requiredQuality}" requirement for ${line.taskType}.`
+    } else {
+      reason = `No catalog model meets your "${line.requiredQuality}" requirement for ${line.taskType}. Keep ${currentModel.displayName}.`
+    }
+    return {
+      buckets: [{ model: currentModel, share: 1 }],
+      modelLever: 'none',
+      routingSavings: 0,
+      downgradeSavings: 0,
+      reason,
+    }
+  }
+
+  const modelSavings = baselineCost - targetCost
+  const routablePct = Math.round(line.routablePct * 100)
+
+  // Rule: pick one model lever per line.
+  // - Downgrade at 0% routable (routing cannot save anything) or at 50%+.
+  // - Routing only when the routable share is above 0% and below 50%.
+  if (line.routablePct <= 0 || line.routablePct >= ROUTING_DOWNGRADE_THRESHOLD) {
+    const reason =
+      line.routablePct <= 0
+        ? `Downgrade all requests from ${currentModel.displayName} to ${target.displayName}: no requests are routable, and ${target.displayName} is the cheapest model that meets your "${line.requiredQuality}" requirement for ${line.taskType}.`
+        : `Downgrade all requests from ${currentModel.displayName} to ${target.displayName}: the routable share is ${routablePct}%, so full downgrade is chosen over partial routing. ${target.displayName} is the cheapest model that meets your "${line.requiredQuality}" requirement for ${line.taskType}.`
+    return {
+      buckets: [{ model: target, share: 1 }],
+      modelLever: 'downgrade',
+      routingSavings: 0,
+      downgradeSavings: modelSavings,
+      reason,
+    }
+  }
+
+  const stayShare = 1 - line.routablePct
+  const reason = `Route ${routablePct}% of requests from ${currentModel.displayName} to ${target.displayName}, the cheapest model that meets your "${line.requiredQuality}" requirement for ${line.taskType}. Keep the other ${Math.round(stayShare * 100)}% on ${currentModel.displayName}. The routable share is below 50%, so partial routing is chosen instead of a full downgrade.`
+  return {
+    buckets: [
+      { model: currentModel, share: stayShare },
+      { model: target, share: line.routablePct },
+    ],
+    modelLever: 'routing',
+    routingSavings: modelSavings * line.routablePct,
+    downgradeSavings: 0,
+    reason,
+  }
+}
+
 interface LineStepResult {
   line: WorkloadLine
   buckets: Bucket[]
   effectiveModelId: string
+  modelLever: ModelLever
   baselineCost: number
   routingSavings: number
   downgradeSavings: number
@@ -86,6 +170,7 @@ function processLine(line: WorkloadLine, assumptions: Assumptions): LineStepResu
       line,
       buckets: [{ modelId: line.currentModelId, requestShare: 1 }],
       effectiveModelId: line.currentModelId,
+      modelLever: 'none',
       baselineCost: 0,
       routingSavings: 0,
       downgradeSavings: 0,
@@ -100,64 +185,61 @@ function processLine(line: WorkloadLine, assumptions: Assumptions): LineStepResu
   const baselineCost = lineCostOnModel(line, currentModel)
   const target = getCheapestQualifyingModel(line)
   const targetCost = target ? lineCostOnModel(line, target) : Infinity
-  const switchToTarget = Boolean(
-    target && target.id !== currentModel.id && targetCost < baselineCost - 1e-12,
-  )
+  const plan = planModelLever(line, currentModel, target, baselineCost, targetCost)
 
-  const effectiveModel = switchToTarget && target ? target : currentModel
-  const effectiveCost = switchToTarget ? targetCost : baselineCost
+  // Lever 2: one model lever per line. Downgrade moves 100% of requests to the
+  // target. Routing moves only routablePct and keeps the rest on the current
+  // model. Both map to separate buckets, so the cost is exact and no request
+  // is counted twice.
+  let modelCost = 0
+  let caching = 0
+  let batch = 0
+  for (const bucket of plan.buckets) {
+    const bucketBase = lineCostOnModel(line, bucket.model) * bucket.share
+    modelCost += bucketBase
 
-  // Lever 2: model selection. Routing gets the routable share of the saving;
-  // downgrade gets the rest. Both point at the same cheapest qualifying model,
-  // so the final recommendation is one model and no request is counted twice.
-  const modelSavings = baselineCost - effectiveCost
-  const routingSavings = modelSavings * line.routablePct
-  const downgradeSavings = modelSavings * (1 - line.routablePct)
+    // Lever 3: prompt caching on each bucket's model. If the provider does not
+    // stack batch and caching (Groq), caching applies only to the non-batch
+    // share, and batch applies to the full batch share.
+    const fullBucketCaching = cachingSavings(line, bucket.model, assumptions.cacheHitRate) * bucket.share
+    const bucketCaching = bucket.model.batchStacksWithCaching
+      ? fullBucketCaching
+      : fullBucketCaching * (1 - line.batchEligiblePct)
+    caching += bucketCaching
+    const afterBucketCaching = bucketBase - bucketCaching
 
-  // Lever 3: prompt caching on the effective model. If the provider does not
-  // stack batch and caching (Groq), caching applies only to the non-batch
-  // share, and batch applies to the full batch share.
-  const fullCaching = cachingSavings(line, effectiveModel, assumptions.cacheHitRate)
-  const caching = effectiveModel.batchStacksWithCaching
-    ? fullCaching
-    : fullCaching * (1 - line.batchEligiblePct)
-  const afterCaching = effectiveCost - caching
+    // Lever 4: batch pricing. For stacking providers it applies to the cost
+    // left after caching. For non-stacking providers it applies to the full
+    // batch share, with no caching on that share.
+    const bucketBatch = bucket.model.batchStacksWithCaching
+      ? batchSavings(line, bucket.model, afterBucketCaching)
+      : bucketBase * line.batchEligiblePct * bucket.model.batchDiscount
+    batch += bucketBatch
+  }
 
-  // Lever 4: batch pricing. For stacking providers it applies to the cost
-  // left after caching. For non-stacking providers it applies to the full
-  // batch share, with no caching on that share.
-  const batch = effectiveModel.batchStacksWithCaching
-    ? batchSavings(line, effectiveModel, afterCaching)
-    : effectiveCost * line.batchEligiblePct * effectiveModel.batchDiscount
-  const afterBatch = afterCaching - batch
+  const afterBatch = modelCost - caching - batch
 
   // Lever 5: committed capacity, flat discount applied last.
   const committed = afterBatch * assumptions.committedCapacityDiscount
   const optimizedCost = afterBatch - committed
-
-  let reason: string
-  if (switchToTarget && target) {
-    reason = `Switch from ${currentModel.displayName} to ${target.displayName}: cheapest model that meets your "${line.requiredQuality}" quality requirement for ${line.taskType}.`
-  } else if (target && target.id === currentModel.id) {
-    reason = `${currentModel.displayName} is already the cheapest model that meets your "${line.requiredQuality}" requirement for ${line.taskType}. Savings come from caching, batch, and committed capacity.`
-  } else if (target) {
-    reason = `${currentModel.displayName} is already cheaper than the other models that meet your "${line.requiredQuality}" requirement for ${line.taskType}.`
-  } else {
-    reason = `No catalog model meets your "${line.requiredQuality}" requirement for ${line.taskType}. Keep ${currentModel.displayName}.`
-  }
+  const effectiveModelId = plan.buckets[plan.buckets.length - 1].model.id
 
   return {
     line,
-    buckets: [{ modelId: effectiveModel.id, requestShare: 1 }],
-    effectiveModelId: effectiveModel.id,
+    buckets: plan.buckets.map((bucket) => ({
+      modelId: bucket.model.id,
+      requestShare: bucket.share,
+    })),
+    effectiveModelId,
+    modelLever: plan.modelLever,
     baselineCost,
-    routingSavings,
-    downgradeSavings,
+    routingSavings: plan.routingSavings,
+    downgradeSavings: plan.downgradeSavings,
     cachingSavings: caching,
     batchSavings: batch,
     committedSavings: committed,
     optimizedCost,
-    reason,
+    reason: plan.reason,
   }
 }
 
@@ -179,13 +261,15 @@ export function computeEngine(lines: WorkloadLine[], assumptions: Assumptions): 
       lever: 'downgrade',
       label: 'Model downgrade',
       savings: downgradeTotal,
-      detail: 'Move the non-routed share to the cheapest qualifying model',
+      detail:
+        "Move 100% of a line's requests to the cheapest qualifying model. Used when the routable share is 0% or at least 50%.",
     },
     {
       lever: 'routing',
       label: 'Smart routing',
       savings: routingTotal,
-      detail: 'Send the routable share to the cheapest qualifying model',
+      detail:
+        'Move only the routable share to the cheapest qualifying model and keep the rest on the current model. Used when the routable share is above 0% and below 50%.',
     },
     {
       lever: 'caching',
@@ -214,6 +298,7 @@ export function computeEngine(lines: WorkloadLine[], assumptions: Assumptions): 
     line: s.line,
     currentModelId: s.line.currentModelId,
     recommendedModelIds: Array.from(new Set(s.buckets.map((b) => b.modelId))),
+    modelLever: s.modelLever,
     baselineCost: s.baselineCost,
     optimizedCost: s.optimizedCost,
     savings: s.baselineCost - s.optimizedCost,

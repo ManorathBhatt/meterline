@@ -36,13 +36,14 @@ flowchart LR
    validates the query params, runs `computeEngine(workload, assumptions)`,
    and passes the result to `ResultsClient`. The engine is pure: no fetch, no
    LLM, no I/O. The same input always gives the same output.
-5. **Lever order.** Baseline -> model selection -> prompt caching on the
-   effective model -> batch pricing on the cost left after caching ->
-   committed capacity on the total left. Routing gets the routable share of
-   the model-selection saving; downgrade gets the rest. Both point at the same
-   cheapest qualifying model, so the final recommendation is one model per
-   line. The invariant `sum(lever savings) == baseline - optimized` is
-   unit-tested.
+5. **Lever order.** Baseline -> one model lever per line (downgrade or
+   routing) -> prompt caching per model bucket -> batch pricing on the cost
+   left after caching -> committed capacity on the total left. Downgrade moves
+   100% of a line's requests to the cheapest qualifying model when
+   `routablePct` is 0% or at least 50%. Routing moves only `routablePct` and
+   keeps the rest on the current model when `routablePct` is above 0% and
+   below 50%. The two levers never both fire on the same line. The invariant
+   `sum(lever savings) == baseline - optimized` is unit-tested.
 6. **Share and lead capture.** The share URL encodes only the workload and
    assumptions. Email and company are never in the URL. The lead form posts
    to `POST /api/leads`, which rate-limits by IP, validates with Zod, checks a

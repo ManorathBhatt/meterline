@@ -40,27 +40,92 @@ describe('cost-engine baseline', () => {
 })
 
 describe('cost-engine model selection', () => {
-  it('downgrade reduces cost to the cheapest qualifying model', () => {
+  const totalModelSavings = 28.0 - 0.45
+
+  it('downgrade at routablePct = 0 moves all requests to the cheapest qualifying model', () => {
     const line = makeLine({ requiredQuality: 'mid', routablePct: 0 })
     const result = computeEngine([line], noCommitted)
     // Cheapest chat/mid model is mistral-small-4-0-26-03: 1000*(1000*0.15 + 500*0.60)/1e6 = 0.45
     expect(result.optimized).toBeCloseTo(0.45, 6)
-    expect(lever(result, 'downgrade')).toBeCloseTo(28.0 - 0.45, 6)
+    expect(lever(result, 'downgrade')).toBeCloseTo(totalModelSavings, 6)
     expect(lever(result, 'routing')).toBeCloseTo(0, 6)
+    expect(result.lines[0].modelLever).toBe('downgrade')
+    expect(result.lines[0].recommendedModelIds).toEqual(['mistral-small-4-0-26-03'])
+    expect(result.buckets[0].buckets).toEqual([
+      { modelId: 'mistral-small-4-0-26-03', requestShare: 1 },
+    ])
   })
 
-  it('routing sends the routable share to the cheapest qualifying model', () => {
+  it('routing keeps the non-routable share on the current model', () => {
     const line = makeLine({ requiredQuality: 'mid', routablePct: 0.3 })
     const result = computeEngine([line], noCommitted)
-    const totalModelSavings = 28.0 - 0.45
     expect(lever(result, 'routing')).toBeCloseTo(totalModelSavings * 0.3, 6)
-    expect(lever(result, 'downgrade')).toBeCloseTo(totalModelSavings * 0.7, 6)
+    expect(lever(result, 'downgrade')).toBeCloseTo(0, 6)
+    expect(result.lines[0].modelLever).toBe('routing')
+    expect(result.lines[0].recommendedModelIds).toEqual([
+      'gpt-6.3-astra',
+      'mistral-small-4-0-26-03',
+    ])
+    const buckets = result.buckets[0].buckets
+    expect(buckets).toHaveLength(2)
+    expect(buckets[0].modelId).toBe('gpt-6.3-astra')
+    expect(buckets[0].requestShare).toBeCloseTo(0.7, 6)
+    expect(buckets[1].modelId).toBe('mistral-small-4-0-26-03')
+    expect(buckets[1].requestShare).toBeCloseTo(0.3, 6)
+    // 70% stays on the current model, 30% goes to the target.
+    expect(result.optimized).toBeCloseTo(28.0 * 0.7 + 0.45 * 0.3, 6)
+    expect(result.invariantOk).toBe(true)
   })
 
-  it('routing savings = 0 when routablePct = 0', () => {
-    const line = makeLine({ requiredQuality: 'mid', routablePct: 0 })
-    const result = computeEngine([line], noCommitted)
-    expect(lever(result, 'routing')).toBeCloseTo(0, 6)
+  it('routing and downgrade produce different numbers on the same input', () => {
+    const routed = computeEngine(
+      [makeLine({ requiredQuality: 'mid', routablePct: 0.3 })],
+      noCommitted,
+    )
+    const downgraded = computeEngine(
+      [makeLine({ requiredQuality: 'mid', routablePct: 0.8 })],
+      noCommitted,
+    )
+
+    expect(lever(routed, 'routing')).toBeGreaterThan(0)
+    expect(lever(routed, 'downgrade')).toBeCloseTo(0, 6)
+    expect(lever(downgraded, 'routing')).toBeCloseTo(0, 6)
+    expect(lever(downgraded, 'downgrade')).toBeCloseTo(totalModelSavings, 6)
+
+    expect(routed.optimized).not.toBeCloseTo(downgraded.optimized, 4)
+    expect(routed.optimized).toBeGreaterThan(downgraded.optimized)
+    expect(downgraded.optimized).toBeCloseTo(0.45, 6)
+    expect(routed.lines[0].modelLever).not.toBe(downgraded.lines[0].modelLever)
+  })
+
+  it('uses only one model lever per line across routable shares', () => {
+    const cases: { routablePct: number; expected: 'routing' | 'downgrade' }[] = [
+      { routablePct: 0, expected: 'downgrade' },
+      { routablePct: 0.1, expected: 'routing' },
+      { routablePct: 0.49, expected: 'routing' },
+      { routablePct: 0.5, expected: 'downgrade' },
+      { routablePct: 0.8, expected: 'downgrade' },
+      { routablePct: 1, expected: 'downgrade' },
+    ]
+
+    for (const { routablePct, expected } of cases) {
+      const result = computeEngine(
+        [makeLine({ requiredQuality: 'mid', routablePct })],
+        noCommitted,
+      )
+      const routing = lever(result, 'routing')
+      const downgrade = lever(result, 'downgrade')
+      expect(routing > 1e-9 && downgrade > 1e-9).toBe(false)
+      expect(result.lines[0].modelLever).toBe(expected)
+      expect(result.invariantOk).toBe(true)
+      if (expected === 'routing') {
+        expect(routing).toBeGreaterThan(0)
+        expect(downgrade).toBeCloseTo(0, 6)
+      } else {
+        expect(downgrade).toBeGreaterThan(0)
+        expect(routing).toBeCloseTo(0, 6)
+      }
+    }
   })
 
   it('routing savings = 0 when no cheaper qualifying model exists', () => {
@@ -72,6 +137,7 @@ describe('cost-engine model selection', () => {
     const result = computeEngine([line], noCommitted)
     expect(lever(result, 'routing')).toBeCloseTo(0, 6)
     expect(lever(result, 'downgrade')).toBeCloseTo(0, 6)
+    expect(result.lines[0].modelLever).toBe('none')
   })
 
   it('downgrade does NOT happen when no cheaper model meets requiredQuality', () => {
@@ -85,6 +151,7 @@ describe('cost-engine model selection', () => {
     const result = computeEngine([line], noCommitted)
     expect(lever(result, 'downgrade')).toBeCloseTo(0, 6)
     expect(lever(result, 'routing')).toBeCloseTo(0, 6)
+    expect(result.lines[0].modelLever).toBe('none')
     expect(result.lines[0].recommendedModelIds).toEqual(['gpt-6-luna'])
   })
 })

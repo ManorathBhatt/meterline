@@ -233,8 +233,9 @@ export default function ResultsClient({ initialWorkload, initialAssumptions }: R
         <section className="mt-6 rounded-xl border border-slate-200 bg-white p-6 shadow-sm">
           <h2 className="text-lg font-semibold text-slate-900">Lever contribution</h2>
           <p className="mt-1 text-sm text-slate-600">
-            Levers are applied in order: model selection (routing and downgrade), caching, batch
-            pricing, then committed capacity. Each bar is the savings from that step only.
+            Levers are applied in order: one model lever per line (downgrade or routing), then
+            caching, batch pricing, and committed capacity. Each line uses only one model lever,
+            so the bars show real, non-overlapping savings from each step.
           </p>
           <div className="mt-5 space-y-4">
             {result.leverSavings.map((l) => (
@@ -261,6 +262,19 @@ export default function ResultsClient({ initialWorkload, initialAssumptions }: R
             {result.lines.map((lineResult, index) => {
               const line = lineResult.line
               const options = getModelOptionsForLine(line, 3)
+              const lineBuckets = result.buckets[index]?.buckets ?? []
+              const modelPath =
+                lineResult.modelLever === 'routing'
+                  ? lineBuckets
+                      .map(
+                        (bucket) =>
+                          `${modelName(bucket.modelId)} (${Math.round(bucket.requestShare * 100)}%)`,
+                      )
+                      .join(' + ')
+                  : lineResult.modelLever === 'downgrade' &&
+                      lineResult.recommendedModelIds.length > 0
+                    ? `${modelName(lineResult.currentModelId)} → ${modelName(lineResult.recommendedModelIds[0])}`
+                    : modelName(lineResult.currentModelId)
               return (
                 <div
                   key={`${line.id ?? 'line'}-${index}`}
@@ -271,9 +285,13 @@ export default function ResultsClient({ initialWorkload, initialAssumptions }: R
                       <div className="text-sm font-semibold text-slate-900">
                         Line {index + 1}: {line.taskType} · {line.requestsPerMonth.toLocaleString('en-US')} requests/mo
                       </div>
-                      <div className="mt-1 text-sm text-slate-600">
-                        {modelName(lineResult.currentModelId)} →{' '}
-                        {lineResult.recommendedModelIds.map(modelName).join(' + ')}
+                      <div className="mt-1 flex flex-wrap items-center gap-2 text-sm text-slate-600">
+                        <span>{modelPath}</span>
+                        {lineResult.modelLever !== 'none' && (
+                          <span className="rounded-full bg-indigo-50 px-2 py-0.5 text-xs font-medium text-indigo-700">
+                            {lineResult.modelLever === 'routing' ? 'Routing' : 'Downgrade'}
+                          </span>
+                        )}
                       </div>
                     </div>
                     <div className="text-right">

@@ -12,18 +12,22 @@ Run one file:
 npx vitest run lib/cost-engine.test.ts
 ```
 
-61 tests across 6 files. All tests run in CI on every push to `main`.
+62 tests across 6 files. All tests run in CI on every push to `main`.
 
-## `lib/cost-engine.test.ts` — 22 tests
+## `lib/cost-engine.test.ts` — 23 tests
 
 Covers the pure cost engine:
 
 - Exact baseline cost for a single line.
 - Zero baseline for an unknown model.
-- Downgrade moves the line to the cheapest qualifying model.
-- Routing sends the routable share to the cheapest qualifying model.
-- Routing savings are 0 when `routablePct = 0`.
-- Routing savings are 0 when no cheaper qualifying model exists.
+- Downgrade at `routablePct = 0` moves all requests to the cheapest
+  qualifying model.
+- Routing keeps the non-routable share on the current model and sends only
+  `routablePct` to the cheapest qualifying model.
+- Routing and downgrade produce different numbers on the same input.
+- Only one model lever fires per line across routable shares (0%, 10%, 49%,
+  50%, 80%, 100%).
+- Routing and downgrade savings are 0 when no cheaper qualifying model exists.
 - Downgrade does not happen when no cheaper model meets `requiredQuality`.
 - Caching reduces cost by the expected amount.
 - Caching savings are 0 when `cacheablePrefixPct = 0` or `cacheHitRate = 0`.

@@ -51,8 +51,9 @@ the results page.
 **Hours worked:** 6
 
 **Shipped today:** Fixed the batch double-counting bug (batch now applies to
-the cost left after caching) and split model selection into routing and
-downgrade attribution so both levers are real. Updated the catalog to 16
+the cost left after caching) and made model selection exclusive per line:
+downgrade moves 100% of requests, while routing moves only the routable share.
+Updated the catalog to 16
 models across six providers (OpenAI, Anthropic, Google, Mistral, DeepSeek,
 Groq open-weight) with prices checked on 2026-12-18. Rebuilt the results page:
 headline numbers, lever chart, per-line breakdown with reasons, top three
