@@ -1,64 +1,39 @@
 # Customer Conversations
 
-> **TODO before submitting:** Replace this template with notes from **three
-> real conversations** (10–15 minutes each) with people who pay for LLM APIs.
-> Do not invent quotes. Invented interviews are an instant rejection. Keep
-> each entry to 150–300 words.
+**Status as of 2026-12-20: no real customer conversations have been done yet.**
 
-## Conversation 1
+This file contains no interview quotes. No quotes are invented. The three
+conversation slots are still open.
 
-- **Name or initials:**
-- **Role:**
-- **Company stage:**
-- **Approximate monthly LLM spend:**
-- **Date and how you met:**
+I have not confirmed a person or a date for any conversation yet, so this file
+does not list names, companies, or meeting times. I will add them only after a
+real person agrees to talk.
 
-**Direct quotes (3+):**
+## What is missing
 
-1. "
-2. "
-3. "
+- Three 10–15 minute conversations with people who pay for LLM APIs.
+- Notes from each conversation, including direct quotes.
+- A record of what each conversation changed in the product.
 
-**The most surprising thing they said:**
+## Who I will ask
 
-**What it changed in your product:**
+The target profile from `GTM.md` is an engineering lead, AI lead, or CTO at a
+small SaaS company that pays for LLM APIs. I will aim for three people with
+different workloads, such as chat support, classification, and code. Names and
+dates will be added here only after each person agrees.
 
----
+## Questions I will ask
 
-## Conversation 2
+1. What do you use LLM APIs for today, and which models do you use?
+2. How do you see your monthly LLM bill, and who reviews it?
+3. Which cost levers have you tried: cheaper models, prompt caching, batch
+   pricing, routing, or committed capacity?
+4. What stops you from moving simple requests to a cheaper model?
+5. What would make a cost report trustworthy enough to share with your team?
+6. What would you want to see before you enter your email for a report?
 
-- **Name or initials:**
-- **Role:**
-- **Company stage:**
-- **Approximate monthly LLM spend:**
-- **Date and how you met:**
+## Honest note on product changes
 
-**Direct quotes (3+):**
-
-1. "
-2. "
-3. "
-
-**The most surprising thing they said:**
-
-**What it changed in your product:**
-
----
-
-## Conversation 3
-
-- **Name or initials:**
-- **Role:**
-- **Company stage:**
-- **Approximate monthly LLM spend:**
-- **Date and how you met:**
-
-**Direct quotes (3+):**
-
-1. "
-2. "
-3. "
-
-**The most surprising thing they said:**
-
-**What it changed in your product:**
+No product decision is credited to customer conversations. The current product
+choices come from the assignment, provider pricing pages, and the
+deterministic cost model.

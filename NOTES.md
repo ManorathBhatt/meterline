@@ -110,6 +110,7 @@ No filename conflicts found.
 - Run `supabase/schema.sql` and verify a real lead insert + email.
 - Test the deployed URL with `AI_INTAKE_ENABLED=false`.
 - Add 3 screenshots and a demo video link to README.
-- Fill `CUSTOMER_CONVERSATIONS.md` with 3 real conversations.
+- Conduct 3 real customer conversations and replace the honest status note
+  in `CUSTOMER_CONVERSATIONS.md`.
 - Update Dec 19–21 entries in `BUILD_LOG.md` with real hours.
 - Confirm commits span at least 5 distinct calendar days and CI is green.
