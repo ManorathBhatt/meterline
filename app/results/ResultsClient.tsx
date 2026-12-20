@@ -6,7 +6,7 @@ import { computeEngine } from '@/lib/cost-engine'
 import { getModelById, getModelOptionsForLine } from '@/lib/models'
 import { inputClass, labelClass } from '@/components/formStyles'
 import { fromPercent, toPercent } from '@/lib/percent'
-import { buildShareUrl as createShareUrl } from '@/lib/share'
+import { buildShareUrl } from '@/lib/share'
 import {
   Assumptions,
   SPEND_BAND_LABELS,
@@ -45,14 +45,16 @@ export default function ResultsClient({ initialWorkload, initialAssumptions }: R
     [initialWorkload, assumptions],
   )
 
-  const buildShareUrl = (): string => {
-    const origin = typeof window !== 'undefined' ? window.location.origin : ''
-    return createShareUrl(initialWorkload, assumptions, origin)
-  }
+  const currentShareUrl = (): string =>
+    buildShareUrl(
+      initialWorkload,
+      assumptions,
+      typeof window !== 'undefined' ? window.location.origin : '',
+    )
 
   const copyShareLink = async () => {
     try {
-      await navigator.clipboard.writeText(buildShareUrl())
+      await navigator.clipboard.writeText(currentShareUrl())
       setCopied(true)
       window.setTimeout(() => setCopied(false), 2000)
     } catch {
@@ -73,7 +75,7 @@ export default function ResultsClient({ initialWorkload, initialAssumptions }: R
           company: company || undefined,
           role: role || undefined,
           spendBand: spendBand || undefined,
-          reportUrl: buildShareUrl(),
+          reportUrl: currentShareUrl(),
           monthlySavings: result.monthlySavings,
           website: honeypot,
         }),

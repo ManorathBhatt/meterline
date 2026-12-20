@@ -10,7 +10,7 @@ import {
   AIParseRequestSchema,
 } from './schema'
 import type { Assumptions, WorkloadLine } from './schema'
-import { buildShareParams, buildShareUrl, parseReportParams } from './share'
+import { buildShareUrl, parseReportParams } from './share'
 
 const validLine = {
   id: 'test-1',
@@ -149,11 +149,14 @@ describe('share URL PII', () => {
       ...leadFields,
     } as unknown as Assumptions
 
-    const params = buildShareParams(workload, assumptions)
-    const encodedWorkload = params.get('workload') ?? ''
-    const encodedAssumptions = params.get('assumptions') ?? ''
+    const relativeUrl = buildShareUrl(workload, assumptions)
     const fullUrl = buildShareUrl(workload, assumptions, 'https://meterline.example')
+    const url = new URL(fullUrl)
+    const encodedWorkload = url.searchParams.get('workload') ?? ''
+    const encodedAssumptions = url.searchParams.get('assumptions') ?? ''
 
+    expect(relativeUrl.startsWith('/results?')).toBe(true)
+    expect([...url.searchParams.keys()]).toEqual(['workload', 'assumptions'])
     expect(encodedWorkload).not.toMatch(EMAIL_LIKE)
     expect(encodedAssumptions).not.toMatch(EMAIL_LIKE)
     expect(decodeURIComponent(fullUrl)).not.toMatch(EMAIL_LIKE)
@@ -161,17 +164,33 @@ describe('share URL PII', () => {
     expect(fullUrl).not.toContain('Acme')
     expect(fullUrl).not.toContain('CTO')
     expect(fullUrl).not.toContain('500_2000')
+    expect(fullUrl).not.toContain('spam.example')
     expect(encodedWorkload).not.toContain('test-1')
 
-    for (const field of ['email', 'company', 'role', 'spendBand', 'website']) {
+    for (const field of ['id', 'email', 'company', 'role', 'spendBand', 'website']) {
       expect(encodedWorkload).not.toContain(`"${field}"`)
       expect(encodedAssumptions).not.toContain(`"${field}"`)
     }
 
-    const parsed = parseReportParams(Object.fromEntries(params))
+    const parsed = parseReportParams(Object.fromEntries(url.searchParams))
     const { id: _id, ...expectedLine } = validLine
     void _id
     expect(parsed.workload).toEqual([expectedLine])
     expect(parsed.assumptions).toEqual(DEFAULT_ASSUMPTIONS)
+
+    // Re-copying from an older URL that still has IDs or lead fields must drop them.
+    const incoming = new URLSearchParams({
+      workload: JSON.stringify([{ ...validLine, ...leadFields }]),
+      assumptions: JSON.stringify({ ...DEFAULT_ASSUMPTIONS, ...leadFields }),
+    })
+    const parsedIncoming = parseReportParams(Object.fromEntries(incoming))
+    const recopied = buildShareUrl(
+      parsedIncoming.workload,
+      parsedIncoming.assumptions,
+      'https://meterline.example',
+    )
+    expect(recopied).not.toContain('test-1')
+    expect(decodeURIComponent(recopied)).not.toMatch(EMAIL_LIKE)
+    expect(recopied).not.toContain('Acme')
   })
 })

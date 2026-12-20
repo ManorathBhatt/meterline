@@ -8,20 +8,16 @@ import {
 
 export type ShareSearchParams = Record<string, string | string[] | undefined>
 
-export interface ParsedReport {
-  workload: WorkloadLine[]
-  assumptions: Assumptions
-}
-
 /**
- * Build share query params from an explicit allowlist.
+ * Build a share URL from an explicit allowlist.
  * Lead-form fields (email, company, role, spend band, honeypot) are never read.
  * Line IDs are not needed to reproduce a report, so they are left out too.
  */
-export function buildShareParams(
+export function buildShareUrl(
   workload: WorkloadLine[],
   assumptions: Assumptions,
-): URLSearchParams {
+  origin = '',
+): string {
   const safeWorkload = workload.map((line) => ({
     taskType: line.taskType,
     currentModelId: line.currentModelId,
@@ -39,48 +35,30 @@ export function buildShareParams(
     batchEligiblePctDefault: assumptions.batchEligiblePctDefault,
     committedCapacityDiscount: assumptions.committedCapacityDiscount,
   }
-
-  const params = new URLSearchParams()
-  params.set('workload', JSON.stringify(safeWorkload))
-  params.set('assumptions', JSON.stringify(safeAssumptions))
-  return params
+  const params = new URLSearchParams({
+    workload: JSON.stringify(safeWorkload),
+    assumptions: JSON.stringify(safeAssumptions),
+  })
+  return `${origin}/results?${params.toString()}`
 }
 
-export function buildShareUrl(
-  workload: WorkloadLine[],
-  assumptions: Assumptions,
-  origin = '',
-): string {
-  const query = buildShareParams(workload, assumptions).toString()
-  const path = `/results?${query}`
-  return origin ? `${origin}${path}` : path
+function parseJson(value: string | string[] | undefined): unknown {
+  if (typeof value !== 'string') return null
+  try {
+    return JSON.parse(value)
+  } catch {
+    return null
+  }
 }
 
-export function parseReportParams(params: ShareSearchParams): ParsedReport {
-  const rawWorkload = typeof params.workload === 'string' ? params.workload : undefined
-  const rawAssumptions = typeof params.assumptions === 'string' ? params.assumptions : undefined
-
-  let workload: WorkloadLine[] = []
-  if (rawWorkload) {
-    try {
-      const parsed: unknown = JSON.parse(rawWorkload)
-      const result = WorkloadSchema.safeParse(parsed)
-      if (result.success) workload = result.data
-    } catch {
-      workload = []
-    }
+export function parseReportParams(params: ShareSearchParams): {
+  workload: WorkloadLine[]
+  assumptions: Assumptions
+} {
+  const workload = WorkloadSchema.safeParse(parseJson(params.workload))
+  const assumptions = AssumptionsSchema.safeParse(parseJson(params.assumptions))
+  return {
+    workload: workload.success ? workload.data : [],
+    assumptions: assumptions.success ? assumptions.data : { ...DEFAULT_ASSUMPTIONS },
   }
-
-  let assumptions: Assumptions = { ...DEFAULT_ASSUMPTIONS }
-  if (rawAssumptions) {
-    try {
-      const parsed: unknown = JSON.parse(rawAssumptions)
-      const result = AssumptionsSchema.safeParse(parsed)
-      if (result.success) assumptions = result.data
-    } catch {
-      assumptions = { ...DEFAULT_ASSUMPTIONS }
-    }
-  }
-
-  return { workload, assumptions }
 }

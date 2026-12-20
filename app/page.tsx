@@ -13,7 +13,7 @@ import {
   WorkloadSchema,
 } from '@/lib/schema'
 import { loadAssumptions, loadWorkload, saveAssumptions, saveWorkload } from '@/lib/storage'
-import { buildShareParams } from '@/lib/share'
+import { buildShareUrl } from '@/lib/share'
 import { intakeLinesToWorkload } from '@/lib/intake'
 import type { AIParseLine } from '@/lib/schema'
 
@@ -159,8 +159,7 @@ export default function WorkloadForm() {
       return
     }
     setError(null)
-    const params = buildShareParams(parsed.data, assumptions)
-    router.push(`/results?${params.toString()}`)
+    router.push(buildShareUrl(parsed.data, assumptions))
   }
 
   return (
