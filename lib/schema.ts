@@ -6,6 +6,9 @@ import {
   SPEND_BAND_LABELS,
   TASK_TYPES,
 } from './constants'
+import { MODELS } from './models'
+
+const KNOWN_MODEL_IDS = new Set(MODELS.map((model) => model.id))
 
 export { DEFAULT_ASSUMPTIONS, MAX_INTAKE_CHARS, SPEND_BAND_LABELS }
 
@@ -34,10 +37,13 @@ export type Model = z.infer<typeof ModelSchema>
 export const WorkloadLineSchema = z.object({
   id: z.string().optional(),
   taskType: TaskTypeSchema,
-  currentModelId: z.string().min(1),
-  requestsPerMonth: z.number().int().nonnegative(),
-  inputTokensPerRequest: z.number().nonnegative(),
-  outputTokensPerRequest: z.number().nonnegative(),
+  currentModelId: z
+    .string()
+    .min(1)
+    .refine((id) => KNOWN_MODEL_IDS.has(id), { message: 'Unknown model id' }),
+  requestsPerMonth: z.number().int().nonnegative().max(1_000_000_000),
+  inputTokensPerRequest: z.number().nonnegative().max(1_000_000),
+  outputTokensPerRequest: z.number().nonnegative().max(1_000_000),
   requiredQuality: QualityTierSchema,
   cacheablePrefixPct: z.number().min(0).max(1),
   batchEligiblePct: z.number().min(0).max(1),
@@ -86,8 +92,23 @@ export const LeadSchema = z.object({
   company: z.string().trim().max(120).optional(),
   role: z.string().trim().max(120).optional(),
   spendBand: SpendBandSchema.optional(),
-  reportUrl: z.string().url().max(20000),
-  monthlySavings: z.number().nonnegative().optional(),
+  reportUrl: z
+    .string()
+    .trim()
+    .url()
+    .max(20000)
+    .refine(
+      (value) => {
+        try {
+          const url = new URL(value)
+          return url.protocol === 'https:' || url.protocol === 'http:'
+        } catch {
+          return false
+        }
+      },
+      { message: 'reportUrl must use http or https' },
+    ),
+  monthlySavings: z.number().nonnegative().max(1_000_000_000_000).optional(),
   // Honeypot field. Real users never fill it. The route drops filled values.
   website: z.string().max(200).optional(),
 })

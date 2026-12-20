@@ -36,6 +36,7 @@ export function checkRateLimit(key: string, limit: number, windowMs: number): Ra
   const now = Date.now()
   const bucket = state.buckets.get(key) ?? { timestamps: [] }
   const recent = bucket.timestamps.filter((t) => now - t < windowMs)
+  if (recent.length === 0) state.buckets.delete(key)
   if (recent.length >= limit) {
     const oldest = recent[0]
     state.buckets.set(key, { timestamps: recent })
@@ -46,6 +47,8 @@ export function checkRateLimit(key: string, limit: number, windowMs: number): Ra
   }
   recent.push(now)
   state.buckets.set(key, { timestamps: recent })
+  // Guard against unbounded growth on a warm instance.
+  if (state.buckets.size > 10_000) state.buckets.clear()
   return { allowed: true, retryAfterSec: 0 }
 }
 

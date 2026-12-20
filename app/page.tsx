@@ -5,7 +5,7 @@ import { useRouter } from 'next/navigation'
 import LineFields from '@/components/LineFields'
 import { inputClass, labelClass } from '@/components/formStyles'
 import { fromPercent, toPercent } from '@/lib/percent'
-import { DEFAULT_ASSUMPTIONS, MAX_INTAKE_CHARS } from '@/lib/constants'
+import { DEFAULT_ASSUMPTIONS, MAX_INTAKE_CHARS, MAX_WORKLOAD_LINES } from '@/lib/constants'
 import type { AIParseLine, Assumptions, WorkloadLine } from '@/lib/schema'
 import { loadAssumptions, loadWorkload, saveAssumptions, saveWorkload } from '@/lib/storage'
 import { buildShareUrl } from '@/lib/share'
@@ -71,7 +71,14 @@ export default function WorkloadForm() {
   }
 
   const addLine = () => {
-    setLines((prev) => [...prev, makeLine(assumptions, makeId('line'))])
+    setLines((prev) =>
+      prev.length >= MAX_WORKLOAD_LINES
+        ? prev
+        : [...prev, makeLine(assumptions, makeId('line'))],
+    )
+    if (lines.length >= MAX_WORKLOAD_LINES) {
+      setError(`You can have at most ${MAX_WORKLOAD_LINES} workload lines.`)
+    }
   }
 
   const removeLine = (index: number) => {
@@ -139,6 +146,12 @@ export default function WorkloadForm() {
 
   const acceptReview = () => {
     if (!reviewLines) return
+    if (lines.length + reviewLines.length > MAX_WORKLOAD_LINES) {
+      setError(
+        `You can have at most ${MAX_WORKLOAD_LINES} workload lines. Remove a line before adding more.`,
+      )
+      return
+    }
     setLines((prev) => [...prev, ...reviewLines])
     setReviewLines(null)
     setAiText('')
@@ -261,7 +274,8 @@ export default function WorkloadForm() {
                 <button
                   type="button"
                   onClick={acceptReview}
-                  className="rounded-md bg-indigo-600 px-4 py-2 text-sm font-medium text-white hover:bg-indigo-700"
+                  disabled={lines.length + (reviewLines?.length ?? 0) > MAX_WORKLOAD_LINES}
+                  className="rounded-md bg-indigo-600 px-4 py-2 text-sm font-medium text-white hover:bg-indigo-700 disabled:cursor-not-allowed disabled:opacity-50"
                 >
                   Add to workload
                 </button>
@@ -309,7 +323,8 @@ export default function WorkloadForm() {
               <button
                 type="button"
                 onClick={addLine}
-                className="rounded-md border border-slate-300 bg-white px-4 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50"
+                disabled={lines.length >= MAX_WORKLOAD_LINES}
+                className="rounded-md border border-slate-300 bg-white px-4 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-40"
               >
                 + Add workload line
               </button>

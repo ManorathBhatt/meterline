@@ -20,6 +20,36 @@ function escapeHtml(value: string): string {
 
 export const runtime = 'nodejs'
 
+function isAllowedReportUrl(value: string, req: Request): boolean {
+  let url: URL
+  try {
+    url = new URL(value)
+  } catch {
+    return false
+  }
+  if (url.protocol !== 'https:' && url.protocol !== 'http:') return false
+  if (url.pathname !== '/results') return false
+  const allowedOrigins = new Set<string>()
+  for (const raw of [
+    process.env.NEXT_PUBLIC_SITE_URL,
+    process.env.VERCEL_PROJECT_PRODUCTION_URL
+      ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}`
+      : undefined,
+    process.env.VERCEL_URL ? `https://${process.env.VERCEL_URL}` : undefined,
+  ]) {
+    if (!raw) continue
+    try {
+      allowedOrigins.add(new URL(raw).origin)
+    } catch {
+      // Ignore a malformed origin and keep checking the rest.
+    }
+  }
+  // The report link is built from the page origin, so the request origin is
+  // always an allowed source for it.
+  allowedOrigins.add(new URL(req.url).origin)
+  return allowedOrigins.has(url.origin)
+}
+
 export async function POST(req: Request): Promise<NextResponse> {
   const ip = getClientIp(req)
   const limit = checkRateLimit(`leads:${ip}`, RATE_LIMIT, RATE_WINDOW_MS)
@@ -48,6 +78,10 @@ export async function POST(req: Request): Promise<NextResponse> {
     return NextResponse.json({ ok: true, emailSent: false })
   }
 
+  if (!isAllowedReportUrl(lead.reportUrl, req)) {
+    return fail(400, 'Report URL must point to this site.', 'INVALID_REPORT_URL')
+  }
+
   const supabaseUrl = process.env.SUPABASE_URL
   const supabaseKey = process.env.SUPABASE_SERVICE_ROLE_KEY
   if (!supabaseUrl || !supabaseKey) {
@@ -67,6 +101,7 @@ export async function POST(req: Request): Promise<NextResponse> {
         'Content-Type': 'application/json',
         Prefer: 'return=minimal',
       },
+      signal: AbortSignal.timeout(10_000),
       body: JSON.stringify({
         email: lead.email,
         company: lead.company || null,
@@ -96,6 +131,7 @@ export async function POST(req: Request): Promise<NextResponse> {
           Authorization: `Bearer ${resendKey}`,
           'Content-Type': 'application/json',
         },
+        signal: AbortSignal.timeout(10_000),
         body: JSON.stringify({
           from,
           to: [lead.email],

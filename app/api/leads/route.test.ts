@@ -9,7 +9,7 @@ const validLead = {
   company: 'Acme',
   role: 'CTO',
   spendBand: '500_2000',
-  reportUrl: 'https://meterline.example/results?workload=abc',
+  reportUrl: 'http://localhost/results?workload=abc',
   monthlySavings: 420,
 }
 

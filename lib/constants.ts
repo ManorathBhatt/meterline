@@ -22,6 +22,9 @@ export const DEFAULT_ASSUMPTIONS: Assumptions = {
 
 export const MAX_INTAKE_CHARS = 2000
 
+// Maximum number of workload lines in one report (matches WorkloadSchema).
+export const MAX_WORKLOAD_LINES = 20
+
 export const SPEND_BAND_LABELS: Record<SpendBand, string> = {
   under_100: 'Under $100 / month',
   '100_500': '$100 – $500 / month',

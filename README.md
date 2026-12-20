@@ -79,7 +79,7 @@ fully with AI intake disabled.
 | `SUPABASE_SERVICE_ROLE_KEY` | For lead capture | Server-side key. Used only in `/api/leads`. |
 | `RESEND_API_KEY` | For report emails | Resend API key. |
 | `RESEND_FROM_EMAIL` | No | From address, for example `Meterline <reports@yourdomain.com>`. |
-| `NEXT_PUBLIC_SITE_URL` | No | Public origin for metadata, for example `https://meterline.vercel.app`. |
+| `NEXT_PUBLIC_SITE_URL` | No | Public origin for metadata, for example `https://meterline-sable.vercel.app`. |
 
 ### Supabase setup
 

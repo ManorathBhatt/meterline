@@ -34,7 +34,10 @@ describe('cost-engine baseline', () => {
   })
 
   it('returns zero baseline for an unknown model', () => {
-    const line = makeLine({ currentModelId: 'not-a-real-model' })
+    const line = {
+      ...makeLine(),
+      currentModelId: 'not-a-real-model',
+    } as WorkloadLine
     expect(baselineCostForLine(line)).toBe(0)
   })
 })
