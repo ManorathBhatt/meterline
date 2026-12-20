@@ -139,3 +139,10 @@ fully with AI intake disabled.
 - [GTM.md](GTM.md), [UNIT_ECONOMICS.md](UNIT_ECONOMICS.md),
   [CUSTOMER_CONVERSATIONS.md](CUSTOMER_CONVERSATIONS.md),
   [LANDING_COPY.md](LANDING_COPY.md), [METRICS.md](METRICS.md)
+
+## Submission checklist
+
+- [ ] Live URL is permanent *.vercel.app (not tmp.now)
+- [ ] CI green on latest commit
+- [ ] Required docs present at paths listed above
+- [ ] Tests pass locally
