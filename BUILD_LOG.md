@@ -1,9 +1,5 @@
 # Build Log
 
-> **Note:** Entries for Dec 19–21 are placeholders. Replace the hours and
-> notes with what you actually do before you submit. Honest entries score
-> higher than padded ones.
-
 ## Day 1 — 2026-12-16
 
 **Hours worked:** 3
@@ -84,41 +80,54 @@ screenshots and record the demo video, and start the customer conversations.
 
 **Hours worked:** 0
 
-**Shipped today:** Placeholder — update after you work. Planned: deploy to
-Vercel, add environment variables, smoke test the deployed URL with
-`AI_INTAKE_ENABLED=false`, and capture screenshots.
+**Shipped today:** No commits or file changes are recorded for 2026-12-19.
+The deploy and GitHub work in the Dec 19 plan was done on 2026-12-20.
 
-**Learned:** Update after you work.
+**Learned:** Git timestamps are the source of truth for this log. I will not
+add hours for a day with no recorded work.
 
-**Stuck on:** Update after you work.
+**Stuck on:** Nothing recorded for this day.
 
-**Tomorrow:** Update after you work.
+**Tomorrow:** Deploy to Vercel, smoke test with AI intake off, push to GitHub,
+and complete sections 2 through 7.
 
 ## Day 5 — 2026-12-20
 
-**Hours worked:** 0
+**Hours worked:** 2
 
-**Shipped today:** Placeholder — update after you work. Planned: accessibility
-pass, Lighthouse mobile check (Performance 85+, Accessibility 90+, Best
-Practices 90+), fill in `CUSTOMER_CONVERSATIONS.md` with real notes, and
-polish the README.
+**Shipped today:** Completed sections 2 through 7. Separated routing from
+downgrade so each line uses one model lever (downgrade at 0% or 50%+ routable;
+routing between 0% and 50%), with tests. Deployed to Vercel with AI intake off
+and smoke-tested the live URL. Pushed the project-root history to GitHub and
+confirmed CI green. Fixed share URLs so they copy only workload and assumption
+fields, with a PII test. Wrote the honest customer-conversation status note
+and aligned it with `GTM.md`. Recorded a 2:58 demo video with narration and
+captions, added it to README, and ran Lighthouse 13.9.1 mobile on the live URL:
+Performance 81, Accessibility 98, Best Practices 100, SEO 100.
 
-**Learned:** Update after you work.
+**Learned:** Lighthouse performance is 81, below the 85 target. Main-thread
+work (2.2 s) and unused JavaScript (78 KiB) are the main costs. I recorded the
+measured score as-is. The demo video needed a second recording because the
+first narration quoted stale report numbers.
 
-**Stuck on:** Update after you work.
+**Stuck on:** A permanent Vercel deploy needs login or token. Supabase and
+Resend still need live credentials for one real lead test. No real customer
+conversations yet. Performance is below the 85 target.
 
-**Tomorrow:** Update after you work.
+**Tomorrow:** Final checks on Dec 21: required filenames, green CI on the
+latest commit, and submit the Google Form before 11:59 PM IST.
 
 ## Day 6 — 2026-12-21
 
-**Hours worked:** 0
+**Hours worked:** 0 so far (this entry was written on 2026-12-20; Dec 21 has
+not started).
 
-**Shipped today:** Placeholder — update after you work. Planned: final check
-of required filenames, green CI on the latest commit, and submit the Google
+**Shipped today:** Not started yet. Planned: final check of required
+filenames, confirm CI is green on the latest commit, and submit the Google
 Form before 11:59 PM IST.
 
-**Learned:** Update after you work.
+**Learned:** Nothing yet; this day has not started.
 
-**Stuck on:** Update after you work.
+**Stuck on:** Nothing yet.
 
 **Tomorrow:** Submit.

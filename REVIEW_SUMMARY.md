@@ -257,13 +257,13 @@ Suggested commit plan for the local repo (if not already committed):
 
 ### 4.10 Docs and config
 
-- `README.md` — project summary, screenshots, quick start, env vars, deploy
-  steps, 5 decisions, docs links. Live URL points to a temporary Vercel
-  deployment. The demo video link is still a placeholder.
+- `README.md` — project summary, screenshots, demo video link, quick start,
+  env vars, deploy steps, 5 decisions, docs links. Live URL points to a
+  temporary Vercel deployment.
 - `ARCHITECTURE.md` — Mermaid diagram, data flow, stack choice, LLM cost and
   latency bounds, 10k reports/day plan.
-- `BUILD_LOG.md` — Dec 16–18 entries with real work; Dec 19–21 are
-  placeholders to update.
+- `BUILD_LOG.md` — Dec 16–20 entries with real work; Dec 21 is marked as
+  planned because it was written on Dec 20.
 - `RETRO.md` — five answers and self-ratings.
 - `TESTS.md` — test inventory, 63 tests across 6 files.
 - `docs/PRICING_SOURCES.md` — every price with source URL and checked date
@@ -282,6 +282,7 @@ Suggested commit plan for the local repo (if not already committed):
   policies.
 - `public/screenshots/form.png`, `results.png`, `og.png` — refreshed
   screenshots.
+- `public/demo/meterline-demo.mp4` — 2:58 narrated demo video with captions.
 - `package.json` — added `typecheck` script; updated `@types/react` to
   `^19.3.0`.
 - `vitest.config.mts` — added `@` alias to project root.
@@ -318,14 +319,17 @@ Other corrections:
 
 1. **Permanent Vercel deploy** needs a Vercel login or token. A temporary
    deployment is live with AI intake off.
-2. **Demo video** has not been recorded, so README still has a placeholder.
+2. **Demo video** is recorded (2:58) and linked from README.
 3. **Supabase and Resend** need real accounts, keys, and one live lead test.
 4. **`CUSTOMER_CONVERSATIONS.md`** has an honest status note and needs 3 real
    conversations. Do not invent them.
-5. **`BUILD_LOG.md`** Dec 19–21 entries need real hours and notes.
-6. **Git commits and push** are done through section 6. CI is green on the
-   latest pushed commit.
-7. **Lighthouse mobile check** on the deployed URL is not done.
+5. **`BUILD_LOG.md`** Dec 16–20 entries are filled; Dec 21 is marked as
+   planned.
+6. **Git commits and push** are done through section 7. CI runs on every
+   push to `main`.
+7. **Lighthouse mobile** scores are recorded in `NOTES.md`: Performance 81,
+   Accessibility 98, Best Practices 100, SEO 100. Performance is below the
+   85 target.
 
 ---
 

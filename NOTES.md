@@ -108,13 +108,32 @@ No filename conflicts found.
   "open a saved report" link.
 - Added lead route tests and a daily cap test. Tests: 59 passing.
 
+## Section 7 checks (Dec 20)
+
+- **Live URL:** `https://instant-nebula-koi7im2.tmp.now` — temporary Vercel
+  deployment with `AI_INTAKE_ENABLED=false`. Confirmed live on 2026-12-20. The
+  home page returns 200, and `/api/parse` returns 503 `AI_INTAKE_DISABLED`.
+- **Demo video:** `public/demo/meterline-demo.mp4` — 2 minutes 58 seconds,
+  1280x720 H.264 with narration and captions. Linked from `README.md`.
+- **Lighthouse mobile:** Run on 2026-12-20 against the live URL with
+  Lighthouse 13.9.1, mobile form factor, and headless Chromium 161.
+  - Performance: **81**
+  - Accessibility: **98**
+  - Best practices: **100**
+  - SEO: **100**
+  - Metrics: FCP 0.9 s, LCP 0.9 s, TBT 810 ms, CLS 0, Speed Index 1.2 s.
+  - Performance 81 is below the 85 target. The main causes are 2.2 s of
+    main-thread work and 78 KiB of unused JavaScript. The score is recorded
+    as measured.
+
 ## Open items before submission
 
-- Deploy to Vercel and set env vars.
+- Claim the temporary Vercel deployment, or set `VERCEL_TOKEN` and run a
+  permanent deploy with env vars.
 - Run `supabase/schema.sql` and verify a real lead insert + email.
-- Test the deployed URL with `AI_INTAKE_ENABLED=false`.
-- Add 3 screenshots and a demo video link to README.
 - Conduct 3 real customer conversations and replace the honest status note
   in `CUSTOMER_CONVERSATIONS.md`.
-- Update Dec 19–21 entries in `BUILD_LOG.md` with real hours.
-- Confirm commits span at least 5 distinct calendar days and CI is green.
+- Confirm the final submission checks on Dec 21: required filenames, green
+  CI on the latest commit, and the Google Form.
+- Commit history spans 2 calendar days (Dec 18 and Dec 20), not 5. Do not
+  backdate commits to change this.

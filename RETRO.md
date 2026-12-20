@@ -80,9 +80,10 @@ version. The lesson is to test each lever's number, not just the total.
 
 ## 5. Self-rating from 1 to 10
 
-- **Discipline: 7.** The engine, tests, form, results page, and docs are in
-  place, but the deployment, screenshots, and real customer conversations
-  still need to be finished before the deadline.
+- **Discipline: 7.** The engine, tests, form, results page, docs,
+  screenshots, and demo video are in place. The temporary deployment is live,
+  but a permanent deployment and real customer conversations still need to be
+  finished before the deadline.
 - **Code quality: 8.** The engine is pure and typed, the schema is shared
   between manual input and AI output, and the tests cover edge cases. The UI
   is one large client component and could be split further.

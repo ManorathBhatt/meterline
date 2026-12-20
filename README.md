@@ -7,7 +7,7 @@ caching, batch pricing, routing, and committed capacity. It is built as a
 lead-generation tool for Meterline, a fictional company that sells
 committed-use API capacity.
 
-**Live URL:** https://instant-nebula-koi7im2.tmp.now — temporary Vercel deployment; claim it in Vercel to keep it live.
+**Live URL:** https://instant-nebula-koi7im2.tmp.now — temporary Vercel deployment with AI intake off; claim it in Vercel to keep it live.
 
 ## Screenshots and demo
 
@@ -17,7 +17,7 @@ committed-use API capacity.
 
 ![Shareable Open Graph image](public/screenshots/og.png)
 
-**Demo video:** `<link to 2–3 minute walkthrough>` — replace before submitting.
+**Demo video:** [Watch the 2–3 minute demo](public/demo/meterline-demo.mp4) — narrated walkthrough of the form, report, levers, share link, and lead form (2:58, 8 MB).
 
 ## Quick start
 
